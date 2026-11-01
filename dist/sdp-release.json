@@ -1,0 +1,71 @@
+{
+  "schema": "sdp.release.v1",
+  "producte": "soc-de-poble",
+  "versio": "1.1.10",
+  "generat": "2026-10-31T23:52:20.000Z",
+  "contracte": {
+    "marcatge": "sdp.markup.v1",
+    "element": "soc-de-poble",
+    "global": "SocDePobleConfig",
+    "claus": [
+      "nomPoble",
+      "poble"
+    ],
+    "atributs": [
+      "plugin-url",
+      "fonts-href",
+      "nom-poble",
+      "poble",
+      "ruta-inicial",
+      "base-path",
+      "traductor-url"
+    ]
+  },
+  "runtime": {
+    "amfitrio": "wordpress",
+    "dependencies": [
+      "react",
+      "react-dom",
+      "react-jsx-runtime"
+    ],
+    "wordpressMinim": "6.6"
+  },
+  "node": {
+    "origen": "https://adjlvwtxhpclgmnsvwpm.supabase.co",
+    "mode": "remote",
+    "tenant": "11111111-2222-3333-4444-555555555555",
+    "desenvolupament": false
+  },
+  "entrada": {
+    "cami": "soc-de-poble.standalone.js",
+    "mida": 6505151,
+    "sha256": "4d09b99646b276543bb53bd1575fac9aedf5ef6574d0c88a871767807049812b",
+    "integrity": "sha384-c3Nuw9hF4C+AdJr3VhTVZFmbpgK8PWlovTEUXKgI40iIPDu/FiImnCjBsxRftDch"
+  },
+  "fonts": {
+    "cami": "fonts/noto-sans.css",
+    "integrity": "sha384-gKgzDkct7J/uXtk0teba73K+oVELCUpN/CCfgb19UvOT7jAexQ2LtHLZ14yKAuYt"
+  },
+  "inventari": {
+    "cami": "sdp-inventari.json",
+    "fitxers": 25,
+    "sha256": "1178a21492f4346f4531a42e7f5c28462da2a9e0cc179b7e8a433820ef554eb7"
+  },
+  "formatDelPaquet": {
+    "format": "monolitic"
+  },
+  "mitjans": {
+    "origen": "https://socdepoble.org",
+    "externs": [
+      "assets/uploads/",
+      "assets/towns/",
+      "assets/fotos/",
+      "assets/events/",
+      "assets/ui/",
+      "assets/nano_cards/",
+      "assets/img/",
+      "assets/notes/"
+    ],
+    "bessones": 183
+  }
+}

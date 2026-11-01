@@ -1,0 +1,130 @@
+{
+  "schema": "sdp.release.v1",
+  "fitxers": [
+    {
+      "cami": "apple-touch-icon.png",
+      "mida": 7869,
+      "sha256": "7b2b628873b917704e663b1c38a413d0ad31673b4fc69d02efa503625e2e8cc2"
+    },
+    {
+      "cami": "assets/cc-by-nc-sa.svg",
+      "mida": 22707,
+      "sha256": "3ac8e968bc91bde788175da670ff3efe34464b69e39ef471d68b62f3e6495e8f"
+    },
+    {
+      "cami": "assets/media_registry.json",
+      "mida": 45407,
+      "sha256": "baaf4336bf688ac9d494a14b514423256b86a16b3d7c4b76f034c77e6fa1485a"
+    },
+    {
+      "cami": "assets/pedra-seca.css",
+      "mida": 29,
+      "sha256": "8db6361e3f29c6e3c2f04c290c3bc5bd1b12422425d33a3c2531ae1cbf206c4e"
+    },
+    {
+      "cami": "assets/soc_de_poble_ibanez.webp",
+      "mida": 370584,
+      "sha256": "f57811606312f17a6af01a5b8960c4d8c1424a53c51cc56c58b988d50c5af5ea"
+    },
+    {
+      "cami": "assets/system/ui/logo-socdepoble-cuadrat-verd-256x256.webp",
+      "mida": 15250,
+      "sha256": "6bbe988ae6bdc2854f43a2ff3b529e5c4825eed818cee38b646e3dfe504a11cd"
+    },
+    {
+      "cami": "assets/system/ui/logo-socdepoble-cuadrat-verd.svg",
+      "mida": 213730,
+      "sha256": "ac16346abf77b3b0bfaeb275740efbdd2e6af9bb39e8337d0c90eecbd6210401"
+    },
+    {
+      "cami": "assets/system/ui/logo-socdepoble-rect-blanc-985x256.webp",
+      "mida": 12768,
+      "sha256": "e77583f5e107c3c56c5faca6264a73b2c10e43b0035958a84f00511d0c04eaf1"
+    },
+    {
+      "cami": "assets/system/ui/logo-socdepoble-rect-blanc.svg",
+      "mida": 125585,
+      "sha256": "47952f36c83553445b5dde61d65a6d09a96d21f665129fb6dc6e63e8a072dd9f"
+    },
+    {
+      "cami": "assets/system/ui/logo-socdepoble-rect-negre-985x256.webp",
+      "mida": 11380,
+      "sha256": "bd5e96852304d4af8c87303e252850e9b9f963eb45a6a474dce308292b21c454"
+    },
+    {
+      "cami": "assets/system/ui/logo-socdepoble-rect-negre.svg",
+      "mida": 153894,
+      "sha256": "672b3fcb3a11878d9d219324ea96dcb875e0fabcedb4d7ef79ca25cd71d73834"
+    },
+    {
+      "cami": "assets/system/ui/logo-socdepoble-rect.svg",
+      "mida": 125585,
+      "sha256": "47952f36c83553445b5dde61d65a6d09a96d21f665129fb6dc6e63e8a072dd9f"
+    },
+    {
+      "cami": "assets/system/ui/og-llibre-d-or-1200x630.png",
+      "mida": 69783,
+      "sha256": "4a18d6b3c300c4eb5f5eeb4e7347421cdce5dddf7b729968d2d5749097f8f3f1"
+    },
+    {
+      "cami": "assets/system/ui/og-socdepoble-1200x630.webp",
+      "mida": 52702,
+      "sha256": "19fa48efe68b3fbfba49ce0d0359d3bed25b337ec6052451fe800073f15650fa"
+    },
+    {
+      "cami": "assets/system/ui/xat-bg-map-v2.webp",
+      "mida": 296074,
+      "sha256": "80e3537230a7a2d61e75249b113bc31374150d61e7b02f1b55745b09e5084556"
+    },
+    {
+      "cami": "components/sp-identity-components.js",
+      "mida": 9820,
+      "sha256": "0bcf33ba19396d2b6c97b04b561be5cfc07b10125cd96706a9a003fcb9c63cbf"
+    },
+    {
+      "cami": "favicon.ico",
+      "mida": 20204,
+      "sha256": "65e28c24f5fd912c528d50c8dd7bd98bf7e6fe03723cd6eeea1d9a5a2d089ee4"
+    },
+    {
+      "cami": "favicon.svg",
+      "mida": 3076,
+      "sha256": "fdcc99ef8c71d8de7415392b6984f440e4e298833e769c71f8e29320cbfa7fa0"
+    },
+    {
+      "cami": "fonts/OFL.txt",
+      "mida": 4396,
+      "sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a"
+    },
+    {
+      "cami": "fonts/noto-sans-wdth-wght-latin.woff2",
+      "mida": 59936,
+      "sha256": "28a840bc6b70be55fe3ac10e4d2e91455dc4a84c97442a9f4b6a5c97a54d5d74"
+    },
+    {
+      "cami": "fonts/noto-sans.css",
+      "mida": 2170,
+      "sha256": "23cb56b2703968df951886d2790b72f0c51226a5035f553692d10e55eb81b292"
+    },
+    {
+      "cami": "fonts/o-0bIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjc5a7duw.woff2",
+      "mida": 35820,
+      "sha256": "51ca196f49a33e79e7870ff88ebd2829a3f627a51e7d690986618f0e7ad2b52d"
+    },
+    {
+      "cami": "rag-index.json",
+      "mida": 1532160,
+      "sha256": "913d05f696d3fef84eedf884b3e6bebad14e9c43e95a683e8528dad1873fce4a"
+    },
+    {
+      "cami": "slugIndex.json",
+      "mida": 13111,
+      "sha256": "6c904d0f37e22883c4091b623784e6f9eaf037dee5295b3cbc81d220d7803a84"
+    },
+    {
+      "cami": "soc-de-poble.standalone.js",
+      "mida": 6505151,
+      "sha256": "4d09b99646b276543bb53bd1575fac9aedf5ef6574d0c88a871767807049812b"
+    }
+  ]
+}

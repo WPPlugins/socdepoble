@@ -1,0 +1,558 @@
+<?php
+/**
+ * Adaptador públic de traducció. Les claus i el pressupost viuen al servidor.
+ * Proveïdors (IDEA-31, ordre del Mestre 261029; cicle 2 del Gauntlet, 261030):
+ * DeepL si hi ha DEEPL_API_KEY, per a totes les llengües (també GL i EU);
+ * sense clau, Apertium (programari lliure) per a ES, EN-GB, FR i GL, i per a
+ * DE i EU l'extrem compatible amb LibreTranslate de SDP_TRADUCCIO_URL. Cap Google.
+ * El text no es registra; el transient només conserva la traducció 7 dies.
+ * @package SocDePobleEnxufe
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/** Constant de wp-config.php abans que la variable d'entorn del procés PHP.
+ *  Un allotjament pot posar getenv a disable_functions: en PHP 8 la funció
+ *  deixa d'existir i cridar-la llança Error a cada pàgina amb l'App. */
+function socdepoble_enxufe_deepl_clau() {
+	if ( defined( 'DEEPL_API_KEY' ) ) {
+		$clau = constant( 'DEEPL_API_KEY' );
+	} else {
+		$clau = function_exists( 'getenv' ) ? getenv( 'DEEPL_API_KEY' ) : false;
+	}
+	return is_string( $clau ) && ! preg_match( '/[\r\n]/', $clau ) ? trim( $clau ) : '';
+}
+
+function socdepoble_enxufe_traduccio_error( $codi, $estat ) {
+	// Codis estables per a la UI; mai el cos ni les credencials del proveïdor.
+	$missatges = array(
+		'limit' => __( 'Translation limit reached. Try again later.', 'socdepoble' ),
+		'sense_clau' => __( 'Translation is not configured on this server.', 'socdepoble' ),
+		'ocupada' => __( 'Translation is busy. Try again shortly.', 'socdepoble' ),
+		'proveidor' => __( 'The translation provider is unavailable. Try again later.', 'socdepoble' ),
+	);
+	$missatge = $missatges[ $codi ] ?? __( 'The translation request could not be accepted.', 'socdepoble' );
+	return new WP_Error( 'sdp_traduccio_' . $codi, $missatge, array( 'status' => $estat ) );
+}
+
+function socdepoble_enxufe_traduccio_origen( $url ) {
+	$parts = wp_parse_url( $url );
+	if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) || isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
+		return '';
+	}
+	$scheme = strtolower( $parts['scheme'] );
+	if ( ! in_array( $scheme, array( 'https', 'http' ), true ) ) {
+		return '';
+	}
+	return $scheme . '://' . strtolower( $parts['host'] ) . ':' . ( $parts['port'] ?? ( 'https' === $scheme ? 443 : 80 ) );
+}
+
+/** Públic per decisió del Mestre. Origen/JSON prevenen CSRF, no autentiquen. */
+function socdepoble_enxufe_traduccio_permis( $request ) {
+	$origen = (string) $request->get_header( 'origin' );
+	if ( '' !== $origen && ! in_array( socdepoble_enxufe_traduccio_origen( $origen ), array( socdepoble_enxufe_traduccio_origen( home_url() ), socdepoble_enxufe_traduccio_origen( rest_url() ) ), true ) ) {
+		return socdepoble_enxufe_traduccio_error( 'origen', 403 );
+	}
+	if ( 'cross-site' === $request->get_header( 'sec-fetch-site' ) ) {
+		return socdepoble_enxufe_traduccio_error( 'origen', 403 );
+	}
+	if ( ! $request->is_json_content_type() ) {
+		return socdepoble_enxufe_traduccio_error( 'json', 415 );
+	}
+	if ( strlen( $request->get_body() ) > 32768 ) {
+		return socdepoble_enxufe_traduccio_error( 'mida', 413 );
+	}
+	// Sense DEEPL_API_KEY ja no és «sense servei»: hi ha el proveïdor lliure (IDEA-31).
+	return true;
+}
+
+/** URL https sense credencials ni blancs d'una constant de wp-config.php, o ''. */
+function socdepoble_enxufe_traduccio_url( $nom ) {
+	$url = defined( $nom ) ? constant( $nom ) : '';
+	if ( ! is_string( $url ) || '' === $url || preg_match( '/[\s\x00-\x1F\x7F]/', $url ) ) {
+		return '';
+	}
+	$parts = wp_parse_url( $url );
+	if ( ! is_array( $parts ) || 'https' !== strtolower( $parts['scheme'] ?? '' ) || empty( $parts['host'] ) || isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
+		return '';
+	}
+	return $url;
+}
+
+/**
+ * Apertium per destí: el parell i els extrems en ordre. Rèplica de
+ * MOTORS_TRADUCCIO (src/data/traductorLliure.js), i una prova de contracte
+ * (tooling/vite/traductor-contracte.test.mjs) llig este bloc com a text: els
+ * URL hi van literals. Primer la beta i, si cau, l'extrem principal (G10). El
+ * gallec només a la beta: l'extrem principal no té cat|glg i torna 400 «That
+ * pair is not installed» (provat el 30-10-2026), que no canvia d'extrem.
+ */
+function socdepoble_enxufe_traduccio_apertium_motors() {
+	return array(
+		'ES' => array( 'cat|spa', array( 'https://beta.apertium.org/apy/translate', 'https://apertium.org/apy/translate' ) ),
+		'EN-GB' => array( 'cat|eng', array( 'https://beta.apertium.org/apy/translate', 'https://apertium.org/apy/translate' ) ),
+		'FR' => array( 'cat|fra', array( 'https://beta.apertium.org/apy/translate', 'https://apertium.org/apy/translate' ) ),
+		'GL' => array( 'cat|glg', array( 'https://beta.apertium.org/apy/translate' ) ),
+	);
+}
+
+/**
+ * El proveïdor de la petició, o l'error estable si el destí no en té cap.
+ * Amb DEEPL_API_KEY, DeepL per a tot i amb l'empremta de sempre: les
+ * traduccions ja guardades continuen valent. DeepL admet GL i EU com a
+ * target_lang (documentació oficial, d'ús general des del 8-1-2026). Sense
+ * clau, Apertium per a ES, EN-GB, FR i GL: SDP_TRADUCCIO_APERTIUM_URL, si és
+ * vàlida, és l'únic extrem; si no, els de socdepoble_enxufe_traduccio_apertium_motors().
+ * Apertium no té cap parell del català a l'alemany ni al basc: DE i EU van a
+ * l'extrem compatible amb LibreTranslate de SDP_TRADUCCIO_URL (clau opcional
+ * SDP_TRADUCCIO_URL_CLAU). Sense extrem, sdp_traduccio_sense_clau (503) i cap
+ * crida: és el codi que el client ja diu «no disponible»
+ * (useTraduccioPagina.js), i el missatge diu la veritat (D-3).
+ * L'empremta separa cache i pausa per proveïdor; cap URL ni clau en clar.
+ */
+function socdepoble_enxufe_traduccio_proveidor( $desti ) {
+	$clau = socdepoble_enxufe_deepl_clau();
+	if ( '' !== $clau ) {
+		return array( 'nom' => 'deepl', 'clau' => $clau, 'empremta' => hash_hmac( 'sha256', $clau, wp_salt( 'auth' ) ) );
+	}
+	$motors = socdepoble_enxufe_traduccio_apertium_motors();
+	if ( isset( $motors[ $desti ] ) ) {
+		$propi = socdepoble_enxufe_traduccio_url( 'SDP_TRADUCCIO_APERTIUM_URL' );
+		return array(
+			'nom' => 'apertium',
+			'parell' => $motors[ $desti ][0],
+			'extrems' => '' !== $propi ? array( $propi ) : $motors[ $desti ][1],
+			'empremta' => hash_hmac( 'sha256', 'sdp-apertium-v1', wp_salt( 'auth' ) ),
+		);
+	}
+	$url = socdepoble_enxufe_traduccio_url( 'SDP_TRADUCCIO_URL' );
+	if ( '' === $url ) {
+		return socdepoble_enxufe_traduccio_error( 'sense_clau', 503 );
+	}
+	$clau = defined( 'SDP_TRADUCCIO_URL_CLAU' ) ? constant( 'SDP_TRADUCCIO_URL_CLAU' ) : '';
+	return array(
+		'nom' => 'lliure',
+		'url' => $url,
+		'clau' => is_string( $clau ) && ! preg_match( '/[\r\n]/', $clau ) ? trim( $clau ) : '',
+		'empremta' => hash_hmac( 'sha256', 'sdp-lliure-v1|' . $url, wp_salt( 'auth' ) ),
+	);
+}
+
+/**
+ * Gauntlet 261030 (Fase 3, TC3.1) · Els destins que este servidor servix, en
+ * l'ordre del menú del client, amb les MATEIXES branques que
+ * socdepoble_enxufe_traduccio_proveidor(): amb DEEPL_API_KEY, els sis; sense,
+ * els d'Apertium (ES, GL, EN-GB i FR) i, amb SDP_TRADUCCIO_URL, també EU i DE.
+ * marcatge.php els declara a l'atribut traductor-llengues, i el client no
+ * demana cap destí que no hi siga (cap 503 sdp_traduccio_sense_clau a la
+ * consola). Cap crida de xarxa ni cap clau a l'eixida.
+ *
+ * @return string[] Codis de destí.
+ */
+function socdepoble_enxufe_traduccio_destins() {
+	$ordre = array( 'ES', 'GL', 'EU', 'EN-GB', 'FR', 'DE' );
+	if ( '' !== socdepoble_enxufe_deepl_clau() ) {
+		return $ordre;
+	}
+	$motors  = socdepoble_enxufe_traduccio_apertium_motors();
+	$lliure  = '' !== socdepoble_enxufe_traduccio_url( 'SDP_TRADUCCIO_URL' );
+	$destins = array();
+	foreach ( $ordre as $desti ) {
+		if ( isset( $motors[ $desti ] ) || $lliure ) {
+			$destins[] = $desti;
+		}
+	}
+	return $destins;
+}
+
+/**
+ * Segons que queden dels 30 de la petició per als proveïdors lliures, des de
+ * REQUEST_TIME (l'inici de la petició HTTP). Cada crida en té com a molt 12
+ * (decisió del Mestre 261030 §2): una sola crida lenta no esgota la petició.
+ */
+function socdepoble_enxufe_traduccio_queda() {
+	$ara = time();
+	$inici = isset( $_SERVER['REQUEST_TIME'] ) ? (int) $_SERVER['REQUEST_TIME'] : $ara;
+	return ( $inici > 0 && $inici <= $ara ? $inici : $ara ) + 30 - $ara;
+}
+
+/** Proveïdors lliures: l'agent honest del Mas, sense redireccions ni respostes grans. */
+function socdepoble_enxufe_traduccio_peticio( $queda, $tipus, $cos ) {
+	return array(
+		'timeout' => $queda < 12 ? $queda : 12,
+		'redirection' => 0,
+		'limit_response_size' => 131072,
+		'user-agent' => 'SocDePoble-Translation/1.1',
+		'headers' => array( 'Content-Type' => $tipus ),
+		'body' => $cos,
+	);
+}
+
+/**
+ * Null si la resposta és un 200. 403, 429 i 456 (la quota de DeepL) obrin la
+ * pausa curta del proveïdor (cap reintent automàtic). Un termini o un error de
+ * transport puntual és un 502 sense pausa (decisió del Mestre 261030 §2): la
+ * petició següent torna a provar. Qualsevol altre estat, 502.
+ */
+function socdepoble_enxufe_traduccio_fallada( $resposta, $pausa ) {
+	if ( is_wp_error( $resposta ) ) {
+		return socdepoble_enxufe_traduccio_error( 'proveidor', 502 );
+	}
+	$status = wp_remote_retrieve_response_code( $resposta );
+	if ( 403 === $status || 429 === $status || 456 === $status ) {
+		set_transient( $pausa, $status, 60 );
+		if ( 403 === $status ) {
+			return socdepoble_enxufe_traduccio_error( 'proveidor', 502 );
+		}
+		return socdepoble_enxufe_traduccio_error( 'limit', 429 );
+	}
+	if ( 200 !== $status ) {
+		return socdepoble_enxufe_traduccio_error( 'proveidor', 502 );
+	}
+	return null;
+}
+
+/** DeepL, com sempre: un lot amb la clau a la capçalera i 15 s. */
+function socdepoble_enxufe_traduccio_deepl( $clau, $pendents, $desti, $format, $pausa ) {
+	$url = substr( $clau, -3 ) === ':fx' ? 'https://api-free.deepl.com/v2/translate' : 'https://api.deepl.com/v2/translate';
+	$cos = array( 'text' => array_values( $pendents ), 'source_lang' => 'CA', 'target_lang' => $desti, 'preserve_formatting' => true );
+	if ( 'html' === $format ) {
+		$cos['tag_handling'] = 'html';
+	}
+	$resposta = wp_remote_post( $url, array(
+		'timeout' => 15,
+		'redirection' => 0,
+		'limit_response_size' => 131072,
+		'user-agent' => 'SocDePoble-Translation/1.0',
+		'headers' => array( 'Authorization' => 'DeepL-Auth-Key ' . $clau, 'Content-Type' => 'application/json' ),
+		'body' => wp_json_encode( $cos ),
+	) );
+	$fallada = socdepoble_enxufe_traduccio_fallada( $resposta, $pausa );
+	if ( $fallada ) {
+		return $fallada;
+	}
+	$cos = json_decode( wp_remote_retrieve_body( $resposta ), true );
+	$traduccions = is_array( $cos ) ? ( $cos['translations'] ?? null ) : null;
+	if ( ! is_array( $traduccions ) || count( $traduccions ) !== count( $pendents ) || array_keys( $traduccions ) !== range( 0, count( $pendents ) - 1 ) ) {
+		return socdepoble_enxufe_traduccio_error( 'proveidor', 502 );
+	}
+	foreach ( $traduccions as $traduccio ) {
+		if ( ! is_array( $traduccio ) || ! isset( $traduccio['text'] ) || ! is_string( $traduccio['text'] ) || '' === $traduccio['text'] ) {
+			return socdepoble_enxufe_traduccio_error( 'proveidor', 502 );
+		}
+	}
+	$traduits = array();
+	foreach ( array_keys( $pendents ) as $i => $id ) {
+		$traduits[ $id ] = $traduccions[ $i ]['text'];
+		set_transient( $id, $traduits[ $id ], 7 * DAY_IN_SECONDS );
+	}
+	return $traduits;
+}
+
+/**
+ * Apertium: una crida per text (l'APy només traduïx l'últim q d'una crida amb
+ * diversos), i cada traducció es guarda en arribar: un reintent continua on
+ * s'havia quedat. Si un extrem falla per transport o 5xx i n'hi ha un altre,
+ * la resta de la petició va al següent. Passats els 30 s, 502 amb el que ja
+ * s'haja guardat. El format sempre és explícit (C6): l'APy, sense format,
+ * desformata el text pla com a HTML.
+ */
+function socdepoble_enxufe_traduccio_apertium( $proveidor, $pendents, $format, $pausa ) {
+	$extrems = $proveidor['extrems'];
+	$extrem = 0;
+	$traduits = array();
+	foreach ( $pendents as $id => $text ) {
+		$cos = array( 'langpair' => $proveidor['parell'], 'q' => $text, 'markUnknown' => 'no', 'format' => 'html' === $format ? 'html' : 'txt' );
+		while ( true ) {
+			$queda = socdepoble_enxufe_traduccio_queda();
+			if ( $queda < 1 ) {
+				return socdepoble_enxufe_traduccio_error( 'proveidor', 502 );
+			}
+			$resposta = wp_remote_post( $extrems[ $extrem ], socdepoble_enxufe_traduccio_peticio( $queda, 'application/x-www-form-urlencoded; charset=UTF-8', $cos ) );
+			$caigut = is_wp_error( $resposta ) || wp_remote_retrieve_response_code( $resposta ) >= 500;
+			if ( ! $caigut || ! isset( $extrems[ $extrem + 1 ] ) ) {
+				break;
+			}
+			++$extrem;
+		}
+		$fallada = socdepoble_enxufe_traduccio_fallada( $resposta, $pausa );
+		if ( $fallada ) {
+			return $fallada;
+		}
+		$json = json_decode( wp_remote_retrieve_body( $resposta ), true );
+		$dades = is_array( $json ) && 200 === ( $json['responseStatus'] ?? null ) && is_array( $json['responseData'] ?? null ) ? $json['responseData'] : array();
+		if ( ! isset( $dades['translatedText'] ) || ! is_string( $dades['translatedText'] ) || '' === $dades['translatedText'] ) {
+			return socdepoble_enxufe_traduccio_error( 'proveidor', 502 );
+		}
+		$traduits[ $id ] = $dades['translatedText'];
+		set_transient( $id, $traduits[ $id ], 7 * DAY_IN_SECONDS );
+	}
+	return $traduits;
+}
+
+/**
+ * DE i EU sense DeepL: l'extrem compatible amb LibreTranslate, un lot, amb el
+ * `target` del destí (G3: mai un codi fix). La clau va al cos de la crida i
+ * mai a la resposta, a la cache ni a cap registre.
+ */
+function socdepoble_enxufe_traduccio_lliure( $proveidor, $pendents, $desti, $format, $pausa ) {
+	$codis = array( 'ES' => 'es', 'EN-GB' => 'en', 'FR' => 'fr', 'DE' => 'de', 'GL' => 'gl', 'EU' => 'eu' );
+	if ( ! isset( $codis[ $desti ] ) ) {
+		return socdepoble_enxufe_traduccio_error( 'sense_clau', 503 );
+	}
+	$queda = socdepoble_enxufe_traduccio_queda();
+	if ( $queda < 1 ) {
+		return socdepoble_enxufe_traduccio_error( 'proveidor', 502 );
+	}
+	$cos = array( 'q' => array_values( $pendents ), 'source' => 'ca', 'target' => $codis[ $desti ], 'format' => $format );
+	if ( '' !== $proveidor['clau'] ) {
+		$cos['api_key'] = $proveidor['clau'];
+	}
+	$resposta = wp_remote_post( $proveidor['url'], socdepoble_enxufe_traduccio_peticio( $queda, 'application/json', wp_json_encode( $cos ) ) );
+	$fallada = socdepoble_enxufe_traduccio_fallada( $resposta, $pausa );
+	if ( $fallada ) {
+		return $fallada;
+	}
+	$json = json_decode( wp_remote_retrieve_body( $resposta ), true );
+	$traduccions = is_array( $json ) ? ( $json['translatedText'] ?? null ) : null;
+	if ( ! is_array( $traduccions ) || count( $traduccions ) !== count( $pendents ) || array_keys( $traduccions ) !== range( 0, count( $pendents ) - 1 ) ) {
+		return socdepoble_enxufe_traduccio_error( 'proveidor', 502 );
+	}
+	foreach ( $traduccions as $traduccio ) {
+		if ( ! is_string( $traduccio ) || '' === $traduccio ) {
+			return socdepoble_enxufe_traduccio_error( 'proveidor', 502 );
+		}
+	}
+	$traduits = array();
+	foreach ( array_keys( $pendents ) as $i => $id ) {
+		$traduits[ $id ] = $traduccions[ $i ];
+		set_transient( $id, $traduits[ $id ], 7 * DAY_IN_SECONDS );
+	}
+	return $traduits;
+}
+
+/** Els límits 0 desactiven el consum. No s'accepten valors negatius ni no enters. */
+function socdepoble_enxufe_traduccio_limit( $nom, $defecte ) {
+	$valor = defined( $nom ) ? constant( $nom ) : $defecte;
+	return is_int( $valor ) && $valor >= 0 ? $valor : 0;
+}
+
+/** Esborra només el nostre lock: un procés antic mai lleva el del següent. */
+function socdepoble_enxufe_traduccio_allibera( $valor, $nom = 'sdp_traduccio_lock' ) {
+	global $wpdb;
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value = %s", $nom, $valor ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- pany atòmic: només s'esborra el valor propi; la memòria cau es buida a la línia següent.
+	wp_cache_delete( $nom, 'options' );
+}
+
+/** INSERT únic, sense l'upsert d'add_option ni dependència de notoptions. */
+function socdepoble_enxufe_traduccio_insereix( $nom, $valor ) {
+	global $wpdb;
+	return $wpdb->query( $wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- INSERT IGNORE atòmic, que add_option() no garantix.
+		"INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'off')",
+		$nom, $valor
+	) );
+}
+
+function socdepoble_enxufe_traduccio_bloqueja( $nom = 'sdp_traduccio_lock' ) {
+	global $wpdb;
+	$valor = ( time() + 120 ) . ':' . wp_generate_uuid4();
+	if ( 1 === socdepoble_enxufe_traduccio_insereix( $nom, $valor ) ) {
+		return $valor;
+	}
+	$anterior = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $nom ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- lectura fresca del pany, sense memòria cau a propòsit.
+	if ( is_string( $anterior ) && (int) $anterior < time() ) {
+		socdepoble_enxufe_traduccio_allibera( $anterior, $nom );
+		if ( 1 === socdepoble_enxufe_traduccio_insereix( $nom, $valor ) ) {
+			return $valor;
+		}
+	}
+	return false;
+}
+
+/**
+ * Reserva durable dia/mes. CAS SQL evita superar el pressupost inclús si un
+ * procés suspés reprén després de caducar el lock. Mai es reembossa una crida
+ * fallida: un timeout pot haver sigut facturat. Cache eviction no reinicia quota.
+ */
+function socdepoble_enxufe_traduccio_reserva( $caracters ) {
+	global $wpdb;
+	if ( false === socdepoble_enxufe_traduccio_insereix( 'sdp_traduccio_pressupost', '{}' ) ) {
+		return socdepoble_enxufe_traduccio_error( 'pressupost', 503 );
+	}
+	$abans = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", 'sdp_traduccio_pressupost' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- lectura fresca per al CAS del pressupost.
+	$estat = is_string( $abans ) ? json_decode( $abans, true ) : null;
+	if ( ! is_array( $estat ) ) {
+		return socdepoble_enxufe_traduccio_error( 'pressupost', 503 );
+	}
+	$dia = gmdate( 'Y-m-d' );
+	$mes = gmdate( 'Y-m' );
+	$diari = ( $estat['dia'] ?? '' ) === $dia ? (int) ( $estat['diari'] ?? 0 ) : 0;
+	$mensual = ( $estat['mes'] ?? '' ) === $mes ? (int) ( $estat['mensual'] ?? 0 ) : 0;
+	if ( $diari + $caracters > socdepoble_enxufe_traduccio_limit( 'SDP_TRADUCCIO_LIMIT_DIARI', 10000 ) || $mensual + $caracters > socdepoble_enxufe_traduccio_limit( 'SDP_TRADUCCIO_LIMIT_MENSUAL', 100000 ) ) {
+		return socdepoble_enxufe_traduccio_error( 'limit', 429 );
+	}
+	$nou = wp_json_encode( array( 'dia' => $dia, 'mes' => $mes, 'diari' => $diari + $caracters, 'mensual' => $mensual + $caracters ) );
+	$resultat = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s", $nou, 'sdp_traduccio_pressupost', $abans ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- CAS atòmic del pressupost; la memòria cau es buida a la línia següent.
+	wp_cache_delete( 'sdp_traduccio_pressupost', 'options' );
+	return 1 === $resultat ? true : socdepoble_enxufe_traduccio_error( 'ocupada', 503 );
+}
+
+/** Cache per text i configuració; originals i clau no apareixen al nom. */
+function socdepoble_enxufe_traduccio_cache( $text, $desti, $format, $empremta ) {
+	return 'sdp_tr_' . hash_hmac( 'sha256', wp_json_encode( array( 2, 'CA', $desti, $format, $text, $empremta ) ), wp_salt( 'auth' ) );
+}
+
+function socdepoble_enxufe_traduccio_lot( $textos, $destinacio, $format, $empremta ) {
+	$resultats = array();
+	$pendents = array();
+	foreach ( $textos as $text ) {
+		$id = socdepoble_enxufe_traduccio_cache( $text, $destinacio, $format, $empremta );
+		$guardat = get_transient( $id );
+		if ( '' === trim( $text ) ) {
+			$resultats[ $id ] = $text;
+		} elseif ( is_string( $guardat ) && '' !== $guardat ) {
+			$resultats[ $id ] = $guardat;
+		} else {
+			$pendents[ $id ] = $text;
+		}
+	}
+	return array( $resultats, $pendents );
+}
+
+function socdepoble_enxufe_traduccio_resposta( $textos, $desti, $format, $empremta, $resultats, $cache ) {
+	$traduccions = array();
+	foreach ( $textos as $text ) {
+		$traduccions[] = $resultats[ socdepoble_enxufe_traduccio_cache( $text, $desti, $format, $empremta ) ];
+	}
+	return new WP_REST_Response( array( 'traduccions' => $traduccions, 'origen' => 'CA', 'desti' => $desti, 'cache' => $cache ), 200, array( 'Cache-Control' => 'no-store' ) );
+}
+
+function socdepoble_enxufe_traduir( $request ) {
+	$permis = socdepoble_enxufe_traduccio_permis( $request );
+	if ( is_wp_error( $permis ) ) {
+		return $permis;
+	}
+	$dades = $request->get_json_params();
+	$cru = json_decode( $request->get_body() );
+	if ( is_wp_error( $dades ) || ! is_array( $dades ) || ! is_object( $cru ) || ! isset( $cru->textos ) || ! is_array( $cru->textos ) || array_diff( array_keys( $dades ), array( 'textos', 'desti', 'origen', 'format' ) ) ) {
+		return socdepoble_enxufe_traduccio_error( 'invalida', 400 );
+	}
+	$textos = $dades['textos'];
+	$desti = $dades['desti'] ?? null;
+	$format = $dades['format'] ?? null;
+	if ( count( $textos ) < 1 || count( $textos ) > 50 || ! in_array( $desti, array( 'ES', 'EN-GB', 'FR', 'DE', 'GL', 'EU' ), true ) || 'CA' !== ( $dades['origen'] ?? null ) || ! in_array( $format, array( 'text', 'html' ), true ) ) {
+		return socdepoble_enxufe_traduccio_error( 'invalida', 400 );
+	}
+	$caracters = 0;
+	$bytes = 0;
+	$te_text = false;
+	foreach ( $textos as $text ) {
+		if ( ! is_string( $text ) || 1 !== preg_match( '//u', $text ) ) {
+			return socdepoble_enxufe_traduccio_error( 'invalida', 400 );
+		}
+		$caracters += preg_match_all( '/./us', $text );
+		$bytes += strlen( $text );
+		$te_text = $te_text || '' !== trim( $text );
+	}
+	if ( $bytes > 20000 || $caracters > 5000 ) {
+		return socdepoble_enxufe_traduccio_error( 'mida', 413 );
+	}
+	if ( ! $te_text ) {
+		return socdepoble_enxufe_traduccio_error( 'invalida', 400 );
+	}
+	$proveidor = socdepoble_enxufe_traduccio_proveidor( $desti );
+	if ( is_wp_error( $proveidor ) ) {
+		return $proveidor;
+	}
+	$empremta = $proveidor['empremta'];
+	list( $resultats, $pendents ) = socdepoble_enxufe_traduccio_lot( $textos, $desti, $format, $empremta );
+	if ( ! $pendents ) {
+		return socdepoble_enxufe_traduccio_resposta( $textos, $desti, $format, $empremta, $resultats, true );
+	}
+	$pausa = 'sdp_tr_pause_' . $empremta;
+	$estat_pausa = get_transient( $pausa );
+	if ( $estat_pausa ) {
+		return in_array( (int) $estat_pausa, array( 403, 502 ), true ) ? socdepoble_enxufe_traduccio_error( 'proveidor', 502 ) : socdepoble_enxufe_traduccio_error( 'limit', 429 );
+	}
+	$locks = array();
+	$pressupost = false;
+	try {
+		// Pany per text: lots diferents poden traduir en paral·lel. Les parts
+		// compartides no es facturen dues vegades. Mai esperem amb panys presos.
+		ksort( $pendents );
+		foreach ( array_keys( $pendents ) as $id ) {
+			$nom = 'sdp_tr_lock_' . substr( $id, 7 );
+			$valor = socdepoble_enxufe_traduccio_bloqueja( $nom );
+			if ( false === $valor ) {
+				return socdepoble_enxufe_traduccio_error( 'ocupada', 503 );
+			}
+			$locks[ $nom ] = $valor;
+		}
+		// Relectura després d'adquirir el lock: un altre procés pot haver traduït.
+		list( $resultats, $pendents ) = socdepoble_enxufe_traduccio_lot( $textos, $desti, $format, $empremta );
+		if ( ! $pendents ) {
+			return socdepoble_enxufe_traduccio_resposta( $textos, $desti, $format, $empremta, $resultats, true );
+		}
+		$pressupost = socdepoble_enxufe_traduccio_bloqueja();
+		if ( false === $pressupost ) {
+			return socdepoble_enxufe_traduccio_error( 'ocupada', 503 );
+		}
+		// REMOTE_ADDR; no confiar en X-Forwarded-For enviat pel visitant.
+		$adreca = isset( $_SERVER['REMOTE_ADDR'] ) && is_string( $_SERVER['REMOTE_ADDR'] )
+			? filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ), FILTER_VALIDATE_IP ) : false;
+		// Una adreça absent o invàlida compartix el límit; mai obri comptadors arbitraris.
+		$client = 'sdp_tr_ip_' . hash_hmac( 'sha256', false === $adreca ? 'unknown' : $adreca, wp_salt( 'auth' ) );
+		$ritme = get_transient( $client );
+		if ( ! is_array( $ritme ) || ( $ritme['fins'] ?? 0 ) <= time() ) {
+			$ritme = array( 'fins' => time() + 600, 'peticions' => 0 );
+		}
+		if ( $ritme['peticions'] >= 30 ) {
+			return socdepoble_enxufe_traduccio_error( 'limit', 429 );
+		}
+		++$ritme['peticions'];
+		if ( ! set_transient( $client, $ritme, max( 1, $ritme['fins'] - time() ) ) ) {
+			return socdepoble_enxufe_traduccio_error( 'pressupost', 503 );
+		}
+		$facturables = 0;
+		foreach ( $pendents as $text ) {
+			$facturables += preg_match_all( '/./us', $text );
+		}
+		$reserva = socdepoble_enxufe_traduccio_reserva( $facturables );
+		socdepoble_enxufe_traduccio_allibera( $pressupost );
+		$pressupost = false;
+		if ( is_wp_error( $reserva ) ) {
+			return $reserva;
+		}
+		if ( 'apertium' === $proveidor['nom'] ) {
+			$traduits = socdepoble_enxufe_traduccio_apertium( $proveidor, $pendents, $format, $pausa );
+		} elseif ( 'lliure' === $proveidor['nom'] ) {
+			$traduits = socdepoble_enxufe_traduccio_lliure( $proveidor, $pendents, $desti, $format, $pausa );
+		} else {
+			$traduits = socdepoble_enxufe_traduccio_deepl( $proveidor['clau'], $pendents, $desti, $format, $pausa );
+		}
+		if ( is_wp_error( $traduits ) ) {
+			return $traduits;
+		}
+		foreach ( $traduits as $id => $traduccio ) {
+			$resultats[ $id ] = $traduccio;
+		}
+		return socdepoble_enxufe_traduccio_resposta( $textos, $desti, $format, $empremta, $resultats, false );
+	} finally {
+		if ( false !== $pressupost ) {
+			socdepoble_enxufe_traduccio_allibera( $pressupost );
+		}
+		foreach ( $locks as $nom => $valor ) {
+			socdepoble_enxufe_traduccio_allibera( $valor, $nom );
+		}
+	}
+}
+
+function socdepoble_enxufe_registra_traduccio() {
+	register_rest_route( 'socdepoble/v1', '/traduir', array(
+		'methods' => 'POST',
+		'callback' => 'socdepoble_enxufe_traduir',
+		'permission_callback' => 'socdepoble_enxufe_traduccio_permis',
+	) );
+
+}
+add_action( 'rest_api_init', 'socdepoble_enxufe_registra_traduccio' );
