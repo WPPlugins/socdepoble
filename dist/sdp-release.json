@@ -1,8 +1,8 @@
 {
   "schema": "sdp.release.v1",
   "producte": "soc-de-poble",
-  "versio": "1.1.10",
-  "generat": "2026-10-31T23:52:20.000Z",
+  "versio": "1.1.12",
+  "generat": "2026-11-03T03:59:03.418Z",
   "contracte": {
     "marcatge": "sdp.markup.v1",
     "element": "soc-de-poble",
@@ -38,9 +38,9 @@
   },
   "entrada": {
     "cami": "soc-de-poble.standalone.js",
-    "mida": 6505151,
-    "sha256": "4d09b99646b276543bb53bd1575fac9aedf5ef6574d0c88a871767807049812b",
-    "integrity": "sha384-c3Nuw9hF4C+AdJr3VhTVZFmbpgK8PWlovTEUXKgI40iIPDu/FiImnCjBsxRftDch"
+    "mida": 7215524,
+    "sha256": "8e36a9376e86bfbbbf8bafd7ad879e5e71545c8704634a5461d43a36770cf206",
+    "integrity": "sha384-iZ70QuU3b5KATYg0G6fn8vHnTVmpByBLuD6u+fEbuQXC3KM8wQGMQHHuFvTH2ZH2"
   },
   "fonts": {
     "cami": "fonts/noto-sans.css",
@@ -48,8 +48,8 @@
   },
   "inventari": {
     "cami": "sdp-inventari.json",
-    "fitxers": 25,
-    "sha256": "1178a21492f4346f4531a42e7f5c28462da2a9e0cc179b7e8a433820ef554eb7"
+    "fitxers": 35,
+    "sha256": "4081fa889d4d785e3183b6b57153b65079c0c59d27ebbb80eddc7b2e355e6a90"
   },
   "formatDelPaquet": {
     "format": "monolitic"
@@ -66,6 +66,6 @@
       "assets/img/",
       "assets/notes/"
     ],
-    "bessones": 183
+    "bessones": 184
   }
 }

@@ -112,19 +112,69 @@
       "sha256": "51ca196f49a33e79e7870ff88ebd2829a3f627a51e7d690986618f0e7ad2b52d"
     },
     {
+      "cami": "opendata/activitystreams.json",
+      "mida": 1461,
+      "sha256": "bd6152f6e5f6186a8cdb014d492f62c2023121c6ea7347cbbd39407d75ed2b13"
+    },
+    {
+      "cami": "opendata/agenda.jsonld",
+      "mida": 55,
+      "sha256": "80384e322e8c8962b9b81a09b7a06d5231676c4530bd0e60fa1626dc81c5f3f9"
+    },
+    {
+      "cami": "opendata/configuracio.json",
+      "mida": 168,
+      "sha256": "fa317d2e1f1380190ffab6878790ca8ef530133fd62c2f44c557a5e30a481bac"
+    },
+    {
+      "cami": "opendata/directori.jsonld",
+      "mida": 55,
+      "sha256": "80384e322e8c8962b9b81a09b7a06d5231676c4530bd0e60fa1626dc81c5f3f9"
+    },
+    {
+      "cami": "opendata/llicencies.md",
+      "mida": 495,
+      "sha256": "ecc13ef9fc54892d6522c293584ab12c9cfe9d593196c70bcddf0593bac897c7"
+    },
+    {
+      "cami": "opendata/manifest.json",
+      "mida": 4310,
+      "sha256": "b820698f4c990e4a4e659e7de16a52c05510a0c2ea6ca33b0245143aad3a0e84"
+    },
+    {
+      "cami": "opendata/memoria-cultural.jsonld",
+      "mida": 55,
+      "sha256": "80384e322e8c8962b9b81a09b7a06d5231676c4530bd0e60fa1626dc81c5f3f9"
+    },
+    {
+      "cami": "opendata/memoria.md",
+      "mida": 2966,
+      "sha256": "0b678d196bf8de38e680aebcc333b3f6e5d2da885fcf9767f089084e12f30a0c"
+    },
+    {
+      "cami": "opendata/municipi.jsonld",
+      "mida": 550,
+      "sha256": "a49aaeab31ca78be0e4d16dab7195466c8bce7da44f664216b85d7b8e43fa88c"
+    },
+    {
+      "cami": "opendata/noticies.jsonld",
+      "mida": 55,
+      "sha256": "80384e322e8c8962b9b81a09b7a06d5231676c4530bd0e60fa1626dc81c5f3f9"
+    },
+    {
       "cami": "rag-index.json",
-      "mida": 1532160,
-      "sha256": "913d05f696d3fef84eedf884b3e6bebad14e9c43e95a683e8528dad1873fce4a"
+      "mida": 1576663,
+      "sha256": "90e9fc3a276799dc633913f10ff4de419352682e7ea9e5023e73d6074a5b70e0"
     },
     {
       "cami": "slugIndex.json",
-      "mida": 13111,
-      "sha256": "6c904d0f37e22883c4091b623784e6f9eaf037dee5295b3cbc81d220d7803a84"
+      "mida": 13366,
+      "sha256": "1f1e917afe0550070d800adcdc177261e24659155f62643491d2d79d6455e82a"
     },
     {
       "cami": "soc-de-poble.standalone.js",
-      "mida": 6505151,
-      "sha256": "4d09b99646b276543bb53bd1575fac9aedf5ef6574d0c88a871767807049812b"
+      "mida": 7215524,
+      "sha256": "8e36a9376e86bfbbbf8bafd7ad879e5e71545c8704634a5461d43a36770cf206"
     }
   ]
 }

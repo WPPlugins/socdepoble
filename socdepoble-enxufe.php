@@ -3,7 +3,7 @@
  * Plugin Name:       Sóc de Poble. Portal de Pobles Connectats
  * Plugin URI:        https://socdepoble.org
  * Description:       Connect to the Sóc de Poble Portal, a Fediverse of Connected Villages! The civic network connecting neighbours, associations, events and local shops. Open Settings ➔ Sóc de Poble to choose your village and activate this node.
- * Version:           1.1.10
+ * Version:           1.1.12
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Sóc de Poble
@@ -92,12 +92,12 @@ if ( defined( 'SOCDEPOBLE_ENXUFE_FITXER' ) ) {
 					esc_html(
 						sprintf(
 							/* translators: 1: folder of the copy already active, 2: folder of this copy. */
-							__( 'Sóc de Poble — Enxufe is already active from the folder %1$s. Deactivate that copy in Plugins before activating this one, in %2$s.', 'socdepoble' ),
+							__( 'Sóc de Poble is already active from the folder %1$s. Deactivate that copy in Plugins before activating this one, in %2$s.', 'socdepoble' ),
 							dirname( SOCDEPOBLE_ENXUFE_FITXER ),
 							__DIR__
 						)
 					),
-					esc_html__( 'Sóc de Poble — Enxufe', 'socdepoble' ),
+					esc_html__( 'Sóc de Poble', 'socdepoble' ),
 					array( 'back_link' => true )
 				);
 			}
@@ -114,7 +114,7 @@ if ( defined( 'SOCDEPOBLE_ENXUFE_FITXER' ) ) {
 				esc_html(
 					sprintf(
 						/* translators: 1: folder of the copy that is loaded, 2: folder of this copy. */
-						__( 'Sóc de Poble — Enxufe is installed twice and both copies are active. The copy in %1$s is loaded and the copy in %2$s is ignored. Deactivate one of them in Plugins.', 'socdepoble' ),
+						__( 'Sóc de Poble is installed twice and both copies are active. The copy in %1$s is loaded and the copy in %2$s is ignored. Deactivate one of them in Plugins.', 'socdepoble' ),
 						dirname( SOCDEPOBLE_ENXUFE_FITXER ),
 						__DIR__
 					)
@@ -125,7 +125,7 @@ if ( defined( 'SOCDEPOBLE_ENXUFE_FITXER' ) ) {
 	return;
 }
 
-const SOCDEPOBLE_ENXUFE_VERSIO    = '1.1.10';
+const SOCDEPOBLE_ENXUFE_VERSIO    = '1.1.12';
 const SOCDEPOBLE_ENXUFE_FITXER    = __FILE__;
 const SOCDEPOBLE_ENXUFE_SLUG      = 'socdepoble';
 const SOCDEPOBLE_ENXUFE_HANDLE    = 'socdepoble';
