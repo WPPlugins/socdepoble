@@ -4,7 +4,7 @@ Tags: community, village, social network, embed, municipal
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.12
+Stable tag: 1.1.24
 License: AGPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
 
@@ -68,7 +68,7 @@ This plugin connects to the Sóc de Poble service. Accounts, messages and posts 
 5. Translation, only when a visitor presses Translate: the page's text or HTML is sent from WordPress to Apertium (beta.apertium.org, or apertium.org when it fails; Galician only beta.apertium.org) for Spanish, English, French and Galician, and for German and Basque to the LibreTranslate-compatible service set in SDP_TRADUCCIO_URL, if any. With a DeepL key, every language goes to api-free.deepl.com or api.deepl.com instead. Configuration, retention, terms and privacy are described below.
 6. Wikimedia (Wikipedia, Wikidata and Wikimedia Commons): only on a village page with missing details, when the visitor presses the button to bring them from Wikipedia. The visitor's browser then sends the village name, IP address, browser user agent and language to ca.wikipedia.org, www.wikidata.org and commons.wikimedia.org, without cookies or the page address, and loads photos from upload.wikimedia.org or thumb.wikimedia.org. Terms: https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use ; privacy: https://foundation.wikimedia.org/wiki/Policy:Privacy_policy
 
-7. Sóc de Poble media server: the service's content images (the village archive and community photos and illustrations: uploads, towns, fotos, events, ui, nano_cards, img, notes) are not bundled. The visitor's browser loads each one from https://socdepoble.org/assets/ when a page shows it; like any image request, this sends the visitor's IP address, browser user agent and the address of the page. Terms and privacy information: https://socdepoble.org/legal
+7. Sóc de Poble media server: the service's content images (the village archive and community photos and illustrations: uploads, towns, fotos, events, ui, nano_cards, img, notes, importacio-wp, mur) are not bundled. The visitor's browser loads each one from https://socdepoble.org/assets/ when a page shows it; like any image request, this sends the visitor's IP address, browser user agent and the address of the page. Terms and privacy information: https://socdepoble.org/legal
 
 == Link previews per route ==
 
@@ -82,7 +82,7 @@ Optional DeepL: set DEEPL_API_KEY in the PHP process environment or as a constan
 
 POST /wp-json/socdepoble/v1/traduir accepts JSON such as {"textos":["Bon dia"],"desti":"ES","origen":"CA","format":"text"}. Supported destinations are ES, EN-GB, FR, DE, GL and EU. The format may be text or html; renderers must sanitize translated HTML. Each batch accepts up to 50 strings, 5000 Unicode characters and 20000 text bytes; the whole JSON request body is limited to 32768 bytes. The response is {"traduccions":["..."],"origen":"CA","desti":"ES","cache":false}. The plugin's own instances receive this same-origin service in the traductor-url attribute. Cookies and a WordPress login are not required. Portable embedding code omits this local service URL.
 
-Public usage is limited to 30 uncached requests per 10 minutes per REMOTE_ADDR, 10000 characters per UTC day and 100000 per UTC month per WordPress site. Forwarded address headers are not trusted. Integer constants SDP_TRADUCCIO_LIMIT_DIARI and SDP_TRADUCCIO_LIMIT_MENSUAL override the character budgets; zero disables new upstream requests. Budgets are reserved atomically before sending and survive transient eviction. Failed requests still consume the local reservation because a timed-out request may have been billed. These local limits apply to every provider and also protect the public Apertium service; they are not a reading of a DeepL account balance. Each multisite site has its own limit, so configure account limits at DeepL as well.
+Public usage is limited to 30 uncached requests and 10000 uncached characters per 10 minutes per REMOTE_ADDR, 10000 characters per UTC day and 100000 per UTC month per WordPress site. Forwarded address headers are not trusted. Integer constants SDP_TRADUCCIO_LIMIT_IP_CARACTERS, SDP_TRADUCCIO_LIMIT_DIARI and SDP_TRADUCCIO_LIMIT_MENSUAL override the character budgets; zero disables new upstream requests. Budgets are reserved atomically before sending and survive transient eviction. Failed requests still consume the local reservation because a timed-out request may have been billed. These local limits apply to every provider and also protect the public Apertium service; they are not a reading of a DeepL account balance. Each multisite site has its own limit, so configure account limits at DeepL as well.
 
 Overlapping cache misses return 503 (busy); independent texts may proceed concurrently. A short global lock protects only budget reservation. Provider errors 403/429/456 trigger a 60-second pause, with no automatic retries; a timeout or transport failure does not, so the next request tries again. Repeated or overlapping batches reuse individual translations for seven days, separated by provider, language, format and DeepL key. WordPress may evict transients earlier.
 
@@ -183,10 +183,56 @@ Si no queda cap altra còpia activa del connector, `uninstall.php` esborra els a
 6. **Un Poble Imaginari de la Nostra Zona (`/projecte`):** Recreació fotogràfica d'un poble imaginari de les nostres muntanyes (no correspon a cap municipi concret, sinó que representa el paisatge de bancals i serres de la nostra terra) com a símbol dels pobles connectats.
 7. **Disseny en Pedra Seca Digital (`/disseny`):** Il·lustració d'estil còmic del nostre sistema de disseny *Pedra Seca*: els mestres d'obra i les iaies del poble aixecant la interfície web carreu a carreu, amb humor i ofici.
 8. **El Mercat de Poble i Productes Locals (`/mercat`):** Il·lustració d'estil còmic del mercat de proximitat i d'economia de Km 0 a la plaça del poble.
-9. **Candidatura Europea NLnet · NGI Fediversity (`/page/fediversity`):** Il·lustració d'estil còmic on l'enginyeria popular del poble presenta el seu projecte de Fedivers rural davant dels avaluadors científics europeus. La candidatura està en avaluació: Sóc de Poble no rep cap finançament d'NGI Fediversity.
+9. **Candidatura Europea NLnet · NGI Fediversity (`/page/fediversity`):** Il·lustració d'estil còmic on l'enginyeria popular del poble presenta el seu projecte de Fedivers rural davant dels avaluadors científics europeus. La sol·licitud d'agost 2026-08-1a6 no va passar la primera selecció: Sóc de Poble no rep cap finançament d'NGI Fediversity.
 10. **Exemple real de configuració en 1 minut a WordPress (`gentdelatorre.net`):** Un sol bloc de *Codi de substitució* amb `[socdepoble_app poble="la-torre-de-les-macanes"]` al centre i la plantilla **«Sóc de Poble · full screen»** triada a la columna dreta.
 
 == Changelog ==
+
+= 1.1.24 =
+* **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.16 de Sóc de Poble, la que explica la seua pàgina «Versions».
+
+= 1.1.23 =
+* **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.15 de Sóc de Poble, la que explica la seua pàgina «Versions»: El Bar sense columna buida a l'esquerra on no hi havia res i amb l'avís de torn tancat una sola vegada, l'Arbre Genealògic sense penjar-se amb arbres grans i un annex d'agraïments al final de la pàgina legal.
+
+= 1.1.22 =
+* **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.14 de Sóc de Poble, la que explica la seua pàgina «Versions»: les mateixes pantalles, amb els estils del Perfil i de les aplicacions aplicats només quan s'hi entra.
+* **Menys estils en arrencar:** dins d'una pàgina de WordPress, el visor arrenca amb menys estils aplicats; la pantalla es veu igual que abans.
+
+= 1.1.21 =
+* **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.13 de Sóc de Poble, la que explica la seua pàgina «Versions»: el Mode Sènior de lectura gran d'un sol toc, el Calendari amb «Assistiré, Potser o No assistiré» i la guia pas a pas en cinc llengües.
+* **Miniatures del Xat dins de WordPress:** la previsualització d'un enllaç intern del Xat troba la seua imatge també quan el visor s'allotja en un WordPress.
+
+= 1.1.20 =
+* **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.12 de Sóc de Poble, la que explica la seua pàgina «Versions»: la Gestoria en cinc llengües, el Rebost llegible en pantalles estretes i la Wiki sense taules amples.
+* **Adjunts revisats abans d'enviar-se:** les fotos, els vídeos i la majoria dels àudios del Xat es comproven abans de pujar-los; un fitxer tallat o que no és el que diu no s'envia.
+
+= 1.1.19 =
+* **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.11 de Sóc de Poble, la que explica la seua pàgina «Versions»: El Bar i Mercaderies en cinc llengües, la notificació de contingut il·lícit (LSSI, art. 16) als perfils i a les fitxes, i una pàgina d'error 404 que orienta.
+* **Paquet del directori més lleuger:** les il·lustracions dels articles del Mur ja no viatgen dins del paquet de WordPress.org; el navegador les carrega de socdepoble.org, com ja fa amb les fotos dels pobles, i el paquet queda per davall del límit de 10 MB del directori.
+
+= 1.1.18 =
+* **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.10 de Sóc de Poble, la que explica la seua pàgina «Versions»: la guia «Tot el que pots fer a Sóc de Poble, pas a pas», la Constitució en cinc llengües i la data de cada targeta del Mur segons el tipus de publicació.
+* **Paquet publicable amb credencials reals:** el paquet d'una versió publicable ja no es construïx amb la clau de mostra de les proves automàtiques.
+
+= 1.1.17 =
+* **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.9 de Sóc de Poble, la que explica la seua pàgina «Versions»: l'Avisador renovat, l'assistència als esdeveniments i el bàner que porta del Xat a la pàgina d'origen.
+* **Estils en obrir cada part:** una part dels estils de la Gestoria, del TPV, de Connectar, del Calendari i de l'explorador de la Consola es carrega quan s'obri eixa part, no en arrencar.
+
+= 1.1.15 =
+* **Visor al dia:** el paquet porta el visor compilat amb el codi de les Onades R26 i R27 de Sóc de Poble: l'article «El Farcellet Digital» al Mur, l'edició avançada en un desplegable al Bloc de Notes i un selector d'opcions més llegible al mòbil.
+* **Claus de traducció més protegides:** les claus opcionals de DeepL i del motor propi de traducció es lligen amb una sola precedència: primer la constant de `wp-config.php`, després la variable d'entorn i, en tercer lloc, els secrets xifrats de WordPress 7.2 quan el lloc els té disponibles. El connector no desa cap clau en text pla a la base de dades.
+* **Salut del lloc:** l'eina «Salut del lloc» de WordPress diu si els secrets xifrats estan disponibles i avisa si una clau desada no es pot llegir, sense mostrar-ne mai el valor.
+* **Habilitats de només lectura:** a WordPress 6.9 o posterior, el connector registra habilitats de lectura i de previsualització a l'Abilities API, amb esquemes tancats i el permís de lectura comprovat sobre cada contingut. Cap no escriu ni publica res, i cap no es marca com a pública per a un adaptador MCP.
+
+= 1.1.14 =
+* **Visor al dia:** el paquet porta el visor compilat amb el codi més recent de la versió 1.2.0 de Sóc de Poble, el que explica la seua pàgina «Versions».
+* **Mur i xat:** qui no té compte o no és membre d'este poble veu una lectura mínima del Mur, sense imatges ni autoria; els membres el veuen sencer. Denunciar i Bloquejar des d'una publicació no revelen l'autor a qui no és membre d'este poble. El xat accepta imatges enganxades o arrossegades i les mostra en un visor amb zoom.
+* **Requisit del servidor:** la lectura mínima del Mur i la publicació de notes al Mur requerixen les migracions 2611121430, 2611121850 i 2611122200 del servidor de Sóc de Poble, aplicades en ordre abans de publicar este visor. Sense cap d'elles, el visor llig el Mur, el Mercat, el Calendari i Multimèdia com abans; sense la 2611122200, el Bloc de Notes no publica res al Mur i ho diu.
+
+= 1.1.13 =
+* **Traductor més protegit:** el servei de traducció del lloc també compta els caràcters que no troba a la memòria cau per a cada adreça: com a màxim 10000 cada 10 minuts, un límit que la constant `SDP_TRADUCCIO_LIMIT_IP_CARACTERS` pot canviar.
+* **Visor de la versió 1.2.0:** el paquet porta el visor compilat amb el codi de la versió 1.2.0 de Sóc de Poble, la que explica la seua pàgina «Versions».
+* **Captura de Fediversity:** la llegenda diu que la sol·licitud d'agost 2026-08-1a6 no va passar la primera selecció i que Sóc de Poble no rep cap finançament d'NGI Fediversity.
 
 = 1.1.12 =
 Cinc idiomes integrats als ajustos, pestanyes accessibles, lletra de 17px i guia clara en tres passos. Canviar de llengua conserva els camps sense guardar. La marca i el lema castellà es mantenen en valencià.
@@ -210,6 +256,39 @@ Cinc idiomes integrats als ajustos, pestanyes accessibles, lletra de 17px i guia
 * **Codi font i construcció documentats:** Instruccions reproduïbles pas a pas per generar el paquet `dist/` des del repositori públic.
 
 == Upgrade Notice ==
+
+= 1.1.24 =
+Visor al dia amb la versió 1.2.16 de Sóc de Poble.
+
+= 1.1.23 =
+Visor al dia amb la versió 1.2.15 de Sóc de Poble: El Bar sense columna buida, l'Arbre Genealògic sense penjar-se amb arbres grans i un annex d'agraïments a la pàgina legal.
+
+= 1.1.22 =
+Visor al dia amb la versió 1.2.14 de Sóc de Poble: les mateixes pantalles, amb els estils del Perfil i de les aplicacions aplicats només quan s'hi entra.
+
+= 1.1.21 =
+Visor al dia amb la versió 1.2.13 de Sóc de Poble: el Mode Sènior de lectura gran, el Calendari amb tres respostes d'assistència, la guia pas a pas i les miniatures del Xat dins de WordPress.
+
+= 1.1.20 =
+Visor al dia amb la versió 1.2.12 de Sóc de Poble: la Gestoria en cinc llengües, el Rebost en pantalles estretes, la Wiki sense taules amples i els adjunts del Xat revisats abans d'enviar-se.
+
+= 1.1.19 =
+Visor al dia amb la versió 1.2.11 de Sóc de Poble: El Bar i Mercaderies en cinc llengües, la notificació de contingut il·lícit i una pàgina 404 que orienta; el paquet del directori carrega les il·lustracions del Mur de socdepoble.org.
+
+= 1.1.18 =
+Visor al dia amb la versió 1.2.10 de Sóc de Poble: la guia «Tot el que pots fer», la Constitució en cinc llengües i la data de cada targeta del Mur segons el tipus; el paquet publicable exigix credencials reals.
+
+= 1.1.17 =
+Visor al dia amb la versió 1.2.9 de Sóc de Poble: l'Avisador renovat, l'assistència als esdeveniments i el bàner de referència al Xat; una part dels estils de cinc parts es carrega en obrir-les.
+
+= 1.1.15 =
+Visor al dia amb «El Farcellet Digital» i el Bloc de Notes més clar; claus de traducció també des dels secrets xifrats de WordPress 7.2 i habilitats de només lectura per a l'Abilities API.
+
+= 1.1.14 =
+Visor al dia amb la versió 1.2.0 més recent de Sóc de Poble: Mur amb lectura mínima per a qui no és membre d'este poble i imatges enganxades al xat. La lectura mínima i les notes al Mur requerixen migracions noves del servidor de Sóc de Poble.
+
+= 1.1.13 =
+Límit de caràcters per adreça al traductor del lloc, el visor de la versió 1.2.0 de Sóc de Poble i la llegenda de Fediversity al dia.
 
 = 1.1.12 =
 Cinc idiomes integrats, lletra gran i guia en tres passos; els camps es conserven en canviar de llengua.

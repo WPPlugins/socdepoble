@@ -7,6 +7,41 @@
       "sha256": "7b2b628873b917704e663b1c38a413d0ad31673b4fc69d02efa503625e2e8cc2"
     },
     {
+      "cami": "assets/audio/veus_node0/mostra_01_olga_balear.wav",
+      "mida": 357932,
+      "sha256": "3c02299b00f00f57f1d3be366cdd4e1d6cdc28086d43219d9b4196f3f4b73383"
+    },
+    {
+      "cami": "assets/audio/veus_node0/mostra_03_elia_central.wav",
+      "mida": 379948,
+      "sha256": "80b8b43df88812704539cdb686baf49ad62062384db83f2bc0d7cad7d15e6917"
+    },
+    {
+      "cami": "assets/audio/veus_node0/mostra_05_emma_occidental.wav",
+      "mida": 378924,
+      "sha256": "705adc45b040e1442cc8038131f378d90fd0216ddcaaa02e7e473847e3389c4b"
+    },
+    {
+      "cami": "assets/audio/veus_node0/mostra_06_lluc_valencia.wav",
+      "mida": 385068,
+      "sha256": "80426528bdfc116e2c6a641b87d1692b83c06caa9714cb6979651199d0551c6e"
+    },
+    {
+      "cami": "assets/audio/veus_node0/mostra_07_gina_valencia.wav",
+      "mida": 363564,
+      "sha256": "b749a4a0d1e6c8e604d2d18c90079a18149948efdba6f93c48c5cbb47cd2f7bd"
+    },
+    {
+      "cami": "assets/audio/veus_node0/mostra_08_arnau_valencia.wav",
+      "mida": 404524,
+      "sha256": "37d16bc50a566968f1b0683738fd947d5a95393a55254735219d46a5b798d881"
+    },
+    {
+      "cami": "assets/audio/veus_node0/mostra_09_berta_valencia.wav",
+      "mida": 409132,
+      "sha256": "a26cf8be75bd8a092b63d871d06c0ead0257c541829bd73223f55090aff388fd"
+    },
+    {
       "cami": "assets/cc-by-nc-sa.svg",
       "mida": 22707,
       "sha256": "3ac8e968bc91bde788175da670ff3efe34464b69e39ef471d68b62f3e6495e8f"
@@ -117,9 +152,14 @@
       "sha256": "bd6152f6e5f6186a8cdb014d492f62c2023121c6ea7347cbbd39407d75ed2b13"
     },
     {
+      "cami": "opendata/agenda.ics",
+      "mida": 739,
+      "sha256": "acb73f5e472b77dd07477437deef0d1d76eb1e007c51229a0f2d51aed81ca7b2"
+    },
+    {
       "cami": "opendata/agenda.jsonld",
-      "mida": 55,
-      "sha256": "80384e322e8c8962b9b81a09b7a06d5231676c4530bd0e60fa1626dc81c5f3f9"
+      "mida": 949,
+      "sha256": "dbe09644c009b33d66c02e56b4d7c11c2a216ed9786698f227203a7654792ad7"
     },
     {
       "cami": "opendata/configuracio.json",
@@ -127,29 +167,34 @@
       "sha256": "fa317d2e1f1380190ffab6878790ca8ef530133fd62c2f44c557a5e30a481bac"
     },
     {
+      "cami": "opendata/dades-obertes-la-torre-de-les-macanes-20261103.zip.sha256",
+      "mida": 117,
+      "sha256": "937d79a236a48ce9c678da3712bb2958de1e831a53bada8ef20997e2ac86f348"
+    },
+    {
       "cami": "opendata/directori.jsonld",
-      "mida": 55,
-      "sha256": "80384e322e8c8962b9b81a09b7a06d5231676c4530bd0e60fa1626dc81c5f3f9"
+      "mida": 922,
+      "sha256": "1dd893852bd3b5963dda8a8a1c0222a3551ff9807b5b48b938e2046f60056c13"
     },
     {
       "cami": "opendata/llicencies.md",
-      "mida": 495,
-      "sha256": "ecc13ef9fc54892d6522c293584ab12c9cfe9d593196c70bcddf0593bac897c7"
+      "mida": 847,
+      "sha256": "19a7f439db6cf816d91de9a1f1ca3cd4112724e056732b6742a58e1e3ec1d509"
     },
     {
       "cami": "opendata/manifest.json",
-      "mida": 4310,
-      "sha256": "b820698f4c990e4a4e659e7de16a52c05510a0c2ea6ca33b0245143aad3a0e84"
+      "mida": 4696,
+      "sha256": "e7a48ffe2dbd88cf790d4f01fa3cd5a068e40b597d0a8e2b4b5413eb4c18cd59"
     },
     {
       "cami": "opendata/memoria-cultural.jsonld",
-      "mida": 55,
-      "sha256": "80384e322e8c8962b9b81a09b7a06d5231676c4530bd0e60fa1626dc81c5f3f9"
+      "mida": 1024,
+      "sha256": "9c527e7686cafafda96b786a07062b15bb2ee16d9f71dbc90a362c86aea2f56c"
     },
     {
       "cami": "opendata/memoria.md",
-      "mida": 2966,
-      "sha256": "0b678d196bf8de38e680aebcc333b3f6e5d2da885fcf9767f089084e12f30a0c"
+      "mida": 3532,
+      "sha256": "9764e9c5ce147015c0008460a49ff6c4cc070c09027a118037f1c96db6c41a54"
     },
     {
       "cami": "opendata/municipi.jsonld",
@@ -158,23 +203,33 @@
     },
     {
       "cami": "opendata/noticies.jsonld",
-      "mida": 55,
-      "sha256": "80384e322e8c8962b9b81a09b7a06d5231676c4530bd0e60fa1626dc81c5f3f9"
+      "mida": 1803,
+      "sha256": "db319feefa689917266489b4368d931ae4b500859e16e3455a86b15ff7ec39fb"
+    },
+    {
+      "cami": "opendata/snapshot-public.json",
+      "mida": 9059,
+      "sha256": "48716205451305b472d54697260dda9bf532547948f1f84a7e443bcb1e95a144"
     },
     {
       "cami": "rag-index.json",
-      "mida": 1576663,
-      "sha256": "90e9fc3a276799dc633913f10ff4de419352682e7ea9e5023e73d6074a5b70e0"
+      "mida": 1752680,
+      "sha256": "8ab7b01f02d3c4e39d033bc416d74adc56a08f4541fc95e3ca840c8dcc93168a"
     },
     {
       "cami": "slugIndex.json",
-      "mida": 13366,
-      "sha256": "1f1e917afe0550070d800adcdc177261e24659155f62643491d2d79d6455e82a"
+      "mida": 13736,
+      "sha256": "941bbbee43113b9f679717ed7763c68f0e13e552f547721bc39f25e0769e982d"
     },
     {
       "cami": "soc-de-poble.standalone.js",
-      "mida": 7215524,
-      "sha256": "8e36a9376e86bfbbbf8bafd7ad879e5e71545c8704634a5461d43a36770cf206"
+      "mida": 13577483,
+      "sha256": "3dc2de74f93774729a006e550417ebe203bf902c34f40d162bbc2d8a9d1beb66"
+    },
+    {
+      "cami": "versio-viva.json",
+      "mida": 427,
+      "sha256": "e47f6958d87ff1b159f4432f3e77c9351f9dea52e4657bc6cacbfb2961b7a344"
     }
   ]
 }

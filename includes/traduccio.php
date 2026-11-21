@@ -11,16 +11,27 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/** Constant de wp-config.php abans que la variable d'entorn del procés PHP.
- *  Un allotjament pot posar getenv a disable_functions: en PHP 8 la funció
- *  deixa d'existir i cridar-la llança Error a cada pàgina amb l'App. */
+require_once __DIR__ . '/secrets-wp72.php';
+
+/** La clau de DeepL amb la precedència única de secrets-wp72.php: la constant
+ *  de wp-config.php mana si està definida (buida o amb un salt de línia
+ *  desactiva DeepL, com sempre), després la variable d'entorn del procés PHP
+ *  (getenv protegida: un allotjament la pot posar a disable_functions i en
+ *  PHP 8 cridar-la llançaria Error a cada pàgina amb l'App) i, en tercer lloc,
+ *  la Secrets API xifrada de WordPress 7.2+ (IDEA-264). */
 function socdepoble_enxufe_deepl_clau() {
-	if ( defined( 'DEEPL_API_KEY' ) ) {
-		$clau = constant( 'DEEPL_API_KEY' );
-	} else {
-		$clau = function_exists( 'getenv' ) ? getenv( 'DEEPL_API_KEY' ) : false;
+	return socdepoble_enxufe_llig_clau( 'deepl' );
+}
+
+/** Nom públic del motor actiu per a diagnòstic MCP i Salut, sense cap clau. */
+function socdepoble_enxufe_traduccio_proveidor_actiu() {
+	if ( '' !== socdepoble_enxufe_deepl_clau() ) {
+		return 'deepl';
 	}
-	return is_string( $clau ) && ! preg_match( '/[\r\n]/', $clau ) ? trim( $clau ) : '';
+	if ( '' !== socdepoble_enxufe_traduccio_url( 'SDP_TRADUCCIO_URL' ) ) {
+		return 'motor_propi';
+	}
+	return 'apertium';
 }
 
 function socdepoble_enxufe_traduccio_error( $codi, $estat ) {
@@ -122,19 +133,23 @@ function socdepoble_enxufe_traduccio_proveidor( $desti ) {
 			'nom' => 'apertium',
 			'parell' => $motors[ $desti ][0],
 			'extrems' => '' !== $propi ? array( $propi ) : $motors[ $desti ][1],
-			'empremta' => hash_hmac( 'sha256', 'sdp-apertium-v1', wp_salt( 'auth' ) ),
+			'empremta' => hash_hmac( 'sha256', 'sdp-apertium-v1' . ( '' !== $propi ? '|' . $propi : '' ), wp_salt( 'auth' ) ),
 		);
 	}
 	$url = socdepoble_enxufe_traduccio_url( 'SDP_TRADUCCIO_URL' );
 	if ( '' === $url ) {
 		return socdepoble_enxufe_traduccio_error( 'sense_clau', 503 );
 	}
-	$clau = defined( 'SDP_TRADUCCIO_URL_CLAU' ) ? constant( 'SDP_TRADUCCIO_URL_CLAU' ) : '';
+	$clau_neta = socdepoble_enxufe_llig_clau( 'traduccio_url' );
 	return array(
 		'nom' => 'lliure',
 		'url' => $url,
-		'clau' => is_string( $clau ) && ! preg_match( '/[\r\n]/', $clau ) ? trim( $clau ) : '',
-		'empremta' => hash_hmac( 'sha256', 'sdp-lliure-v1|' . $url, wp_salt( 'auth' ) ),
+		'clau' => $clau_neta,
+		'empremta' => hash_hmac(
+			'sha256',
+			'sdp-lliure-v1|' . $url . ( '' !== $clau_neta ? '|' . hash_hmac( 'sha256', $clau_neta, 'sdp-lliure-cred-v1' ) : '' ),
+			wp_salt( 'auth' )
+		),
 	);
 }
 
@@ -477,8 +492,10 @@ function socdepoble_enxufe_traduir( $request ) {
 	$locks = array();
 	$pressupost = false;
 	try {
-		// Pany per text: lots diferents poden traduir en paral·lel. Les parts
-		// compartides no es facturen dues vegades. Mai esperem amb panys presos.
+		// Pany per text (sdp_tr_lock_<hash>): lots diferents poden traduir en
+		// paral·lel mentre els textos encavalcats no es facturen dues vegades;
+		// el pany global de pressupost ($pressupost) s'allibera abans de les
+		// crides HTTP al proveïdor. Mai esperem amb panys presos.
 		ksort( $pendents );
 		foreach ( array_keys( $pendents ) as $id ) {
 			$nom = 'sdp_tr_lock_' . substr( $id, 7 );
@@ -497,6 +514,10 @@ function socdepoble_enxufe_traduir( $request ) {
 		if ( false === $pressupost ) {
 			return socdepoble_enxufe_traduccio_error( 'ocupada', 503 );
 		}
+		$facturables = 0;
+		foreach ( $pendents as $text ) {
+			$facturables += preg_match_all( '/./us', $text );
+		}
 		// REMOTE_ADDR; no confiar en X-Forwarded-For enviat pel visitant.
 		$adreca = isset( $_SERVER['REMOTE_ADDR'] ) && is_string( $_SERVER['REMOTE_ADDR'] )
 			? filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ), FILTER_VALIDATE_IP ) : false;
@@ -504,18 +525,16 @@ function socdepoble_enxufe_traduir( $request ) {
 		$client = 'sdp_tr_ip_' . hash_hmac( 'sha256', false === $adreca ? 'unknown' : $adreca, wp_salt( 'auth' ) );
 		$ritme = get_transient( $client );
 		if ( ! is_array( $ritme ) || ( $ritme['fins'] ?? 0 ) <= time() ) {
-			$ritme = array( 'fins' => time() + 600, 'peticions' => 0 );
+			$ritme = array( 'fins' => time() + 600, 'peticions' => 0, 'caracters' => 0 );
 		}
-		if ( $ritme['peticions'] >= 30 ) {
+		$caracters_ip = (int) ( $ritme['caracters'] ?? 0 );
+		if ( $ritme['peticions'] >= 30 || $caracters_ip + $facturables > socdepoble_enxufe_traduccio_limit( 'SDP_TRADUCCIO_LIMIT_IP_CARACTERS', 10000 ) ) {
 			return socdepoble_enxufe_traduccio_error( 'limit', 429 );
 		}
 		++$ritme['peticions'];
+		$ritme['caracters'] = $caracters_ip + $facturables;
 		if ( ! set_transient( $client, $ritme, max( 1, $ritme['fins'] - time() ) ) ) {
 			return socdepoble_enxufe_traduccio_error( 'pressupost', 503 );
-		}
-		$facturables = 0;
-		foreach ( $pendents as $text ) {
-			$facturables += preg_match_all( '/./us', $text );
 		}
 		$reserva = socdepoble_enxufe_traduccio_reserva( $facturables );
 		socdepoble_enxufe_traduccio_allibera( $pressupost );
