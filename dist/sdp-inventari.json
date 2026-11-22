@@ -223,13 +223,13 @@
     },
     {
       "cami": "soc-de-poble.standalone.js",
-      "mida": 14012422,
-      "sha256": "ccacdcde5ce5f2f65660221145aa7ed31ac5171b203d8b6cd63e3de72c4b97a0"
+      "mida": 14052969,
+      "sha256": "b8d04557f70f8517e05a0fa89bc2dff02d71fbf9c54de064e043db701cf85756"
     },
     {
       "cami": "versio-viva.json",
       "mida": 427,
-      "sha256": "c8a99b215c0b06906134252686b55c4a046a1492c8ee26ad134d28b963d761a7"
+      "sha256": "1acc3f4408ac1145feb9c9f6835aabe3829f763d4f0935a5b0a4f4ab706afd57"
     }
   ]
 }
