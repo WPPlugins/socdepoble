@@ -213,8 +213,8 @@
     },
     {
       "cami": "rag-index.json",
-      "mida": 1755250,
-      "sha256": "52e1b116616a81270200c1b42372aaf71ef21d90a08a47d11a64100892d46b10"
+      "mida": 1656576,
+      "sha256": "0d4de4a1663c6bf0a00798a3e38d7cb366eccfcd3f83d41cd5476179d5c461de"
     },
     {
       "cami": "slugIndex.json",
@@ -223,13 +223,13 @@
     },
     {
       "cami": "soc-de-poble.standalone.js",
-      "mida": 15120593,
-      "sha256": "b9185e3adbbad90dd1167c2c2f459e2ea05df08d6af4ff2c0f49a5fcb9ef074b"
+      "mida": 15354947,
+      "sha256": "881e95add6a98991331671451d2a29ea776bfc53c3c6a5c255f71a23ffeffbb3"
     },
     {
       "cami": "versio-viva.json",
       "mida": 427,
-      "sha256": "2070c396a031a0d566dfe34b24c6c5fb6f1cc12eb9eb5cd460bc45f0cf36fc78"
+      "sha256": "7cab510c6e5d3246045bfb70293369abcc96fe20d9cbebde04b484a768fc0472"
     }
   ]
 }

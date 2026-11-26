@@ -1,8 +1,8 @@
 {
   "schema": "sdp.release.v1",
   "producte": "soc-de-poble",
-  "versio": "1.1.32",
-  "generat": "2026-11-24T23:22:38.068Z",
+  "versio": "1.1.33",
+  "generat": "2026-11-26T18:59:46.422Z",
   "contracte": {
     "marcatge": "sdp.markup.v1",
     "element": "soc-de-poble",
@@ -38,9 +38,9 @@
   },
   "entrada": {
     "cami": "soc-de-poble.standalone.js",
-    "mida": 15120593,
-    "sha256": "b9185e3adbbad90dd1167c2c2f459e2ea05df08d6af4ff2c0f49a5fcb9ef074b",
-    "integrity": "sha384-yMD02qDp0c/3IdzH8gztvc0r4hOTV5coyEk40r6XquqaodcPhc37Uu4qdgwETiV1"
+    "mida": 15354947,
+    "sha256": "881e95add6a98991331671451d2a29ea776bfc53c3c6a5c255f71a23ffeffbb3",
+    "integrity": "sha384-B70xqjOzipzGPh2QzOzrTZj3L7AVLYxFDJVBxt6hyOlec4pT4N4ZtplU4AJRV37P"
   },
   "fonts": {
     "cami": "fonts/noto-sans.css",
@@ -49,7 +49,7 @@
   "inventari": {
     "cami": "sdp-inventari.json",
     "fitxers": 46,
-    "sha256": "1c78d0a8264fef9c709cb6713389cd70d9d7fb4db2f13c9b25fdbc940e478990"
+    "sha256": "4b4f17713c13fbe6e9c4b837edaf1d97febe9665b31d3f23833fc331182d50e9"
   },
   "formatDelPaquet": {
     "format": "monolitic"
