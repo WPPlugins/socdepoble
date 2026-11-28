@@ -117,6 +117,181 @@
       "sha256": "0bcf33ba19396d2b6c97b04b561be5cfc07b10125cd96706a9a003fcb9c63cbf"
     },
     {
+      "cami": "data/llavorsUniversitari/L001.json",
+      "mida": 10650,
+      "sha256": "ee9e9784a450c94abc861ca1859a0165b15246a799b3a856028415b161558bf9"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L002.json",
+      "mida": 9738,
+      "sha256": "992996dafa2f4771eb90bf624319c524c19ad752dc15ab2bfb11bb9230b3c860"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L003.json",
+      "mida": 9166,
+      "sha256": "5682ed24cca2d8cc7a421471c1de6dc44ac2c9d20242bf21c1c87122d88151e2"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L004.json",
+      "mida": 10061,
+      "sha256": "cfe36d5dd3c916d9419353d7905889ce68d969e74f94451bc677b68a2cd77f37"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L005.json",
+      "mida": 8725,
+      "sha256": "644436ace0abfbd562aa04ee4ce40b3835fb1912b52966c31cdc4e5ebbdaf7ba"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L006.json",
+      "mida": 10084,
+      "sha256": "993d4056f71c47e71fcc1d8d59a43ce67599aeadab872979411a1012d4e7210a"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L007.json",
+      "mida": 7525,
+      "sha256": "8fa5fc112e2fa9e4d5ea6a5544e3e2813d534e6409456f26185cf9707f0365a4"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L008.json",
+      "mida": 9793,
+      "sha256": "ecb886721ed3f6dba64b90caf3d44bbb47fbd9e0061de2331a217e0ea2ee76da"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L009.json",
+      "mida": 13606,
+      "sha256": "68ac3812fcf1a92190622954c6d956956f0aebb7737b94fc212ee5580d4a8895"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L010.json",
+      "mida": 10722,
+      "sha256": "3d2f90309cf7c6b1dfd6214356833b89806fd47e00744aae9fcb442a21596c5a"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L011.json",
+      "mida": 12392,
+      "sha256": "bad93a1b35d0be9f3ee9fb62e628d2c6d885e91dd3cff9f22f7a5e3c18301e26"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L012.json",
+      "mida": 13712,
+      "sha256": "2207b9c16fc3bdfc4fe66b43eb148521a811a1cc681207680cbd9b6216fde70c"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L013.json",
+      "mida": 12222,
+      "sha256": "861c777378e7925cfe5f400d015e7419ba823437d1c3ce30517ab0f90fff55bb"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L014.json",
+      "mida": 7760,
+      "sha256": "1f58ba1543e1c4b7df3238423f0d6542680a319f3da777064ec98088aa648968"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L015.json",
+      "mida": 10810,
+      "sha256": "a62907616d3263b529c3a2cf261a77c2b58d7d9b17d29c381f119b4d786acc9e"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L016.json",
+      "mida": 8253,
+      "sha256": "d386516ebe5350086c22ec780f042f99a97cf49892d0c13b37f27f51169c4452"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L017.json",
+      "mida": 11244,
+      "sha256": "cd49927326b48b889eb4f3f130745eeb7aae319dfae3793d3baf0779c3b6fb56"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L018.json",
+      "mida": 8360,
+      "sha256": "6baa93522aa13371351fdef32a4341186ea2811714056ddfb8bd8789cbb389bc"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L019.json",
+      "mida": 9408,
+      "sha256": "ab452b2c4228f46b151d9bb78b4aa343cdf249f80dd595dea0f2ce23cca3fbbe"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L020.json",
+      "mida": 10702,
+      "sha256": "42f411486c2d4ba86c39eedadbe223bc928351800454efda0ee0e5ef45e22100"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L021.json",
+      "mida": 10946,
+      "sha256": "651ff498be76e6423b0430a6e08009047af6e6337ffbf1dc9d3b0f82920708a9"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L022.json",
+      "mida": 9621,
+      "sha256": "ee66e10e89a65413dc51c1b5e938fed6f3946deecaa502f05eb6ac611730b5e3"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L023.json",
+      "mida": 8498,
+      "sha256": "72cb4954958e7568cb76c2b1482be6a8a412349ba4470152098d08c0b70bd3dd"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L024.json",
+      "mida": 7449,
+      "sha256": "8f996947527dde8dc85257cfb1df9b56c9191e2fb56cfa934aea4453787421b4"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L025.json",
+      "mida": 7714,
+      "sha256": "221d24c09de7f6ea1598661015b27926a9fa77a8eeb43e8a8b04c30a0de883fa"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L026.json",
+      "mida": 7474,
+      "sha256": "a5687a6cf48cf83507787883f803d69e8012fb3c86fb2560870c0076186316a1"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L027.json",
+      "mida": 9681,
+      "sha256": "34d4f3628b7340ed57accbb9a3e1217cfffc9fa9f825e7249b2640d7ac799801"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L028.json",
+      "mida": 10204,
+      "sha256": "c898766f3e10669fe1f5c75e21138ea4fe098f951415d86f66c4383edca78ca9"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L029.json",
+      "mida": 8125,
+      "sha256": "3c394500d992796a2bd6c36b0db510f77ad084fdf3ed93dd8a3c15d94e893847"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L030.json",
+      "mida": 8300,
+      "sha256": "baa9438a48186fc09bd3fd105c4a7008d533c10779691dd7ec1f4aa22aeabbef"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L031.json",
+      "mida": 10709,
+      "sha256": "9e7f0152c10ee2878c5b809c6651990da6d5bc87f9aec34825251bd977174cdc"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L032.json",
+      "mida": 7339,
+      "sha256": "b9cbdea95b56bd098cfd2460f53e2fc190f7164ea2acad21efc882fba01d76e9"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L033.json",
+      "mida": 10591,
+      "sha256": "6c5d1fd1a8d357e13eeb20a6ecae64d6d3405e263677e2631dce5c80c17e1f17"
+    },
+    {
+      "cami": "data/llavorsUniversitari/L034.json",
+      "mida": 9040,
+      "sha256": "215fef40287a3dd5d45bc03e639e2022d57cad20ed891e2ca8bf7759dd076927"
+    },
+    {
+      "cami": "data/llavorsUniversitari/index.json",
+      "mida": 13387,
+      "sha256": "fd1743ef3c4f35860a067399e4909895eb3a6881a0340eba3c7a3dccb47613fb"
+    },
+    {
       "cami": "favicon.ico",
       "mida": 20204,
       "sha256": "65e28c24f5fd912c528d50c8dd7bd98bf7e6fe03723cd6eeea1d9a5a2d089ee4"
@@ -213,8 +388,8 @@
     },
     {
       "cami": "rag-index.json",
-      "mida": 1656576,
-      "sha256": "0d4de4a1663c6bf0a00798a3e38d7cb366eccfcd3f83d41cd5476179d5c461de"
+      "mida": 1658674,
+      "sha256": "c8e84197e83933702ac62d84e92cb7e5b8aa6211ec9acb5198a02f5fa634d315"
     },
     {
       "cami": "slugIndex.json",
@@ -223,13 +398,13 @@
     },
     {
       "cami": "soc-de-poble.standalone.js",
-      "mida": 15354947,
-      "sha256": "881e95add6a98991331671451d2a29ea776bfc53c3c6a5c255f71a23ffeffbb3"
+      "mida": 16470916,
+      "sha256": "e0cd99db3d7c7745301be592bce0911b1572b8c0b475ad82cf41f962ef320fb1"
     },
     {
       "cami": "versio-viva.json",
       "mida": 427,
-      "sha256": "7cab510c6e5d3246045bfb70293369abcc96fe20d9cbebde04b484a768fc0472"
+      "sha256": "61d984a8a0a39ecbc506b81795f0387002a47ce8b865221a737bc84d472674d2"
     }
   ]
 }

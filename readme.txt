@@ -4,54 +4,27 @@ Tags: community, village, social network, embed, municipal
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.33
+Stable tag: 1.1.34
 License: AGPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
 
-Portal comunitari rural 100% en Valencià/Català + 5 idiomes (CA, ES, EN, EU, GL) i Traductor Apertium integrat: Xat, Mur, Mercat i Agenda en 3 passos.
+Embed the Sóc de Poble rural community portal: chat, village news, marketplace, events and local memory in five languages.
 
 == Description ==
 
-= 🌍 100% en Valencià / Català Natiu + 5 Idiomes + Traductor Automàtic Integrat =
+= English Summary =
 
-* **Nota sobre l'avís de WordPress.org:** L'aplicació és nativa en valencià/català i porta 5 idiomes. L'avís del directori parla dels textos d'administració del connector (ajustos, Salut del lloc i nom de la plantilla): en la còpia de WordPress.org ixen en anglés fins que translate.wordpress.org n'aprove la traducció al català i, per als llocs en valencià, la valenciana (ca-val). Per a eixa part, l'avís és correcte.
-* **5 idiomes d'interfície inclosos de sèrie:** **Valencià / Català (`ca`)**, **Castellà (`es`)**, **Anglés (`en`)**, **Basc (`eu`)** i **Gallec (`gl`)**, seleccionables en qualsevol moment pel visitant dins de l'aplicació.
-* **Traductor Sobirà de Pàgines integrat (Apertium, sense Google):** Inclou a la barra superior un botó **«Traduir»** que traduïx al vol el contingut de les pàgines a altres idiomes (**Castellà, Anglés, Francés i Gallec**) utilitzant programari lliure (Apertium, nascut a la Universitat d'Alacant), sense enviar dades a Google Translate ni necessitar claus de pagament.
+**Sóc de Poble** embeds the rural community application at https://socdepoble.org in a WordPress page with `[socdepoble_app]` or the **Sóc de Poble** block (`<soc-de-poble>`). Select the included **Sóc de Poble · full screen** template to use the whole window. Settings → Sóc de Poble identifies the host village without changing the service's data scope.
 
-**Sóc de Poble** convertix qualsevol instal·lació de WordPress —d'un ajuntament, associació cultural, cooperativa agrícola, escola rural, grup d'acció local o col·lectiu veïnal— en una **plaça pública digital viva i sobirana**, connectada als pobles de Sóc de Poble. Dissenyat des de **La Torre de les Maçanes (l'Alacantí, País Valencià)** sota la filosofia del **Trellat** i l'arquitectura de **Pedra Seca Digital**, porta la tecnologia més avançada al món rural sense perdre l'ànima de poble ni l'humor gràfic de la nostra terra.
+Born in the rural mountains of Alicante, the application has Valencian/Catalan roots and five interface languages: Valencian/Catalan, Spanish, English, Basque and Galician. It connects neighbours, associations and local shops through Community Chat (`xat`), Village Wall (`mur`), Marketplace (`mercat`), Calendar (`calendari`), Directory (`pobles`) and Wiki (`wikidepoble`).
 
-= Per què Sóc de Poble? (Filosofia de Pedra Seca i Trellat) =
-
-Els nostres pobles patixen una doble despoblació: la física i la digital. Quan la vida d'un municipi es dispersa en desenes de grups tancats de multinacionals, la memòria oral es perd, el comerç local s'ofega i la gent gran queda exclosa darrere d'interfícies confuses i algoritmes publicitaris.
-
-**Sóc de Poble** naix per revertir esta tendència amb quatre pilars fonamentals:
-
-* **Valencià / Català com a llengua base i matriu cultural:** Tota la interfície, la documentació, les guies d'accessibilitat cognitiva i la memòria de la comunitat estan construïdes en la nostra llengua pròpia com a tronc principal, amb suport multillengua integrat (Valencià/Català, Castellà, Anglés, Basc, Gallec i traducció automàtica lliure de pàgines amb Apertium).
-* **Arquitectura de Pedra Seca (Zero Fricció):** Com els marges de pedra seca de les nostres muntanyes, cada bloc encaixa pel seu propi pes sense necessitar ciment innecessari. El connector incrusta l'aplicació modular completa (`<soc-de-poble>`) en una pàgina del teu WordPress mitjançant un sol codi (`[socdepoble_app]`) o el bloc visual **Sóc de Poble**, sense alterar la resta del teu tema ni la base de dades d'usuaris del teu lloc web.
-* **Accessibilitat Sènior Extrema (Regla dels 3 Segons):** Tipografia clara (`Noto Sans` local, zero connexions a Google Fonts), contrast d'alta visibilitat pensat per llegir-se a ple sol a la plaça del poble, botons tàctils generosos (`48x48 px`) i navegació intuïtiva tant per a una iaia de 85 anys com per a un tècnic municipal.
-* **Sobirania de Dades, Portabilitat i Fedivers Rural (Fediversity):** Dades estructurades obertes (`Schema.org` / `JSON-LD`) i un paquet de dades obertes per municipi (Frictionless Data Package v2 i BagIt) que hui porta les notícies i l'agenda que el servidor de dades publica per a tothom i signa una entitat, i el directori públic d'entitats; la memòria cultural i la memòria oral encara no. A socdepoble.org, una primera fase de federació de només lectura: actors d'`ActivityPub`, `NodeInfo 2.1` i WebFinger per la ruta `/.well-known/webfinger/acct:…`, la que anuncia `/.well-known/host-meta` (la consulta estàndard `?resource=` encara no respon).
-
-= Els 6 Mòduls del Poble Connectat =
-
-1. **Xat Veïnal i Comunitats (Entrada Principal):** El punt de trobada viu del poble, amb canals per a l'Ajuntament, Gent del Poble, associacions, la IAIA MarIA i converses privades.
-2. **El Mur del Poble (Bàndols i Vida Veïnal):** El taulell d'anuncis viu del municipi. Comunicats oficials, avisos d'aigua o camins, cròniques de festes, fotografies històriques i debats veïnals ordenats cronològicament, sense algoritmes opacs.
-3. **El Mercat Rural de Km 0:** Aparador directe per als productors, forns, almàsseres, apicultors, artesans i comerços del poble per difondre la collita del dia i els productes de proximitat sense comissions ni intermediaris.
-4. **L'Agenda i Calendari Comunal:** Festes patronals, aplecs, mercats setmanals, plens municipals, tallers i calendari agrícola compartit.
-5. **La Wiki de Poble (Arxiu i Memòria Viva):** L'enciclopèdia col·laborativa del terme municipal: toponímia, fonts, masos, receptes tradicionals, oficis i història oral custodiada pel mateix poble.
-6. **Directori de Pobles, Comerços i Associacions:** Fitxes verificades de totes les entitats, col·lectius, serveis públics i negocis locals.
-
-= Com funciona a WordPress? (Exemple real: Gent de la Torre) =
-
-* **Un sol codi de substitució (`[socdepoble_app]`):** Només cal crear una pàgina a WordPress i posar el codi `[socdepoble_app]` (o `[socdepoble_app poble="la-torre-de-les-macanes"]`).
-* **Plantilla de pantalla completa (`Sóc de Poble · full screen`):** En seleccionar la plantilla inclosa **Sóc de Poble · full screen** al panell dret de la pàgina, el portal ocupa tota la finestra com una aplicació web progressiva (PWA) neta, sense que la capçalera ni el peu del tema de WordPress destorben.
-* **Adreces compartibles:** Quan un veí navega pel Xat, el Mur o el Mercat, l'adreça s'actualitza i es pot compartir per WhatsApp, Telegram o Mastodon.
-* **Diagnòstic a Salut del Lloc (*Site Health*):** Incorpora comprovacions automàtiques a *Ferramentes ➔ Salut del lloc* per verificar que el paquet d'actius locals (`dist/`) està íntegre i operatiu.
-
-= English Summary (For International Reviewers & Fediverse Auditing) =
-
-**Sóc de Poble** embeds the **Sóc de Poble** rural community web application (`https://socdepoble.org`) inside a WordPress site using the `[socdepoble_app]` shortcode or the **Sóc de Poble** block (`<soc-de-poble>`). Built in Valencian/Catalan as its cultural and linguistic foundation, it provides municipalities, rural cooperatives, and local associations with a Community Chat (`xat`), Village Wall (`mur`), Local Marketplace (`mercat`), Community Calendar (`calendari`), Local Directory (`pobles`), and Wiki (`wikidepoble`), while keeping all JavaScript, CSS, icons, and fonts (`Noto Sans` under SIL Open Font License 1.1 in `dist/fonts/OFL.txt`) bundled locally inside `dist/`. Federation endpoints are served by socdepoble.org; installing this plugin does not make the WordPress site a Fediverse node.
-
+* **Translation:** Apertium translates from Catalan into **Spanish, English, French and Galician**. German and Basque require a configured LibreTranslate-compatible service; optional DeepL supports every destination. Keys stay on the server.
+* **Local assets:** JavaScript, CSS, icons and Noto Sans fonts are bundled locally. Accounts and community content use the Sóc de Poble backend, not the WordPress user database. See External services and Privacy for the connections and data involved.
+* **Open data:** A municipal open-data package includes public news and calendar events; cultural and oral memory are not included yet. Federation endpoints are served by socdepoble.org; installing this plugin does not make the WordPress site a Fediverse node.
+* **Host controls:** The application is embedded as a web component. Existing themes and pages remain independent; *Tools → Site Health* checks the local asset package. Optional route previews and their current limits are described below.
 * Translation-ready (text domain `socdepoble`): translations for the plugin and the block editor come from translate.wordpress.org.
+
+WordPress.org supplies admin translations only after approval, separately for Catalan (ca) and Valencian (ca-val).
 
 == External services ==
 
@@ -163,6 +136,7 @@ Tipografies i scripts de la interfície, no: la tipografia (`Noto Sans`), les ic
 * El filtre `socdepoble_enxufe_config` rep el nom públic i l'identificador del poble dels ajustos i els pot canviar per a tot el lloc; els atributs d'una pàgina continuen passant-hi per damunt.
 * El filtre `socdepoble_enxufe_idioma` fixa la llengua inicial de l'aplicació en este lloc amb un dels codis exactes `ca`, `es`, `en`, `eu` o `gl`; qualsevol altre valor s'ignora, i la tria del visitant sempre guanya. Sense el filtre, l'aplicació s'obri en valencià i la llengua de WordPress no la canvia.
 * El filtre `socdepoble_enxufe_integritat` afig la Subresource Integrity a l'script de l'aplicació. Va apagat per defecte perquè un connector de memòria cau o de CDN que reescriu l'eixida faria que el navegador no carregara l'script.
+* Amb SiteGround Speed Optimizer, Autoptimize, WP Rocket o LiteSpeed Cache, el connector exclou de la combinació i de la minificació el seu script, els scripts dels quals depén (React del nucli, en la versió del directori de WordPress.org) i la declaració `SocDePobleConfig`: l'aplicació carrega els seus mòduls des de la carpeta de l'script, i si l'optimitzador el combina, el reanomena o l'executa abans que React, no arrenca. Amb un altre optimitzador, exclou tu mateix `soc-de-poble.standalone.js`, les seues dependències i `SocDePobleConfig`.
 * El filtre `socdepoble_enxufe_ruta_a_url` tria on es guarda la ruta de les adreces compartibles: `fragment` (per defecte, `#sdp=/xat`) o `parametre` (`?sdp=/xat`); qualsevol altre valor les apaga.
 
 = Tinc el connector instal·lat dos voltes. Què faig? =
@@ -187,6 +161,10 @@ Si no queda cap altra còpia activa del connector, `uninstall.php` esborra els a
 10. **Exemple real de configuració en 1 minut a WordPress (`gentdelatorre.net`):** Un sol bloc de *Codi de substitució* amb `[socdepoble_app poble="la-torre-de-les-macanes"]` al centre i la plantilla **«Sóc de Poble · full screen»** triada a la columna dreta.
 
 == Changelog ==
+
+= 1.1.34 =
+* **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.27 de Sóc de Poble, la que explica la seua pàgina «Versions»: els 117 estudis botànics contrastats de l'Herbari, l'obertura de les 34 fitxes del Banc de Llavors en revisió, la guia del segon pas per a qui administra el Mas i lectura inicial llegible sense programes afegits.
+* **Nucli, Xat i perímetre:** el paquet d'arrencada del connector s'ha alleugerit sense canviar res a la pantalla, «Entradeta» i «Desfés l'enganxat» polixen el Bloc de notes, les dates dels llistats són reals i el Xat i les identitats guanyen fiabilitat.
 
 = 1.1.33 =
 * **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.26 de Sóc de Poble, la que explica la seua pàgina «Versions»: les categories i etiquetes de les publicacions tenen la seua pàgina, a eixes pàgines les targetes que tenen territori el porten en text clicable i les que signa Sóc de Poble porten el seu avatar i el mateix poble que al Mur.
@@ -290,6 +268,9 @@ Cinc idiomes integrats als ajustos, pestanyes accessibles, lletra de 17px i guia
 * **Codi font i construcció documentats:** Instruccions reproduïbles pas a pas per generar el paquet `dist/` des del repositori públic.
 
 == Upgrade Notice ==
+
+= 1.1.34 =
+Visor al dia amb la versió 1.2.27 de Sóc de Poble: Herbari contrastat amb 117 estudis, Banc de Llavors obert amb 34 espècies en revisió, guia del segon pas d'administració, lectura inicial llegible i nucli del connector més lleuger.
 
 = 1.1.33 =
 Visor al dia amb la versió 1.2.26 de Sóc de Poble: pàgines per a les categories i etiquetes de les publicacions, el territori de les seues targetes en text clicable, la carpeta «En producció» al Bloc de notes i entradetes netes.
