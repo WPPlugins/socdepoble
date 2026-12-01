@@ -4,7 +4,7 @@ Tags: community, village, social network, embed, municipal
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.35
+Stable tag: 1.1.36
 License: AGPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
 
@@ -55,11 +55,11 @@ Optional DeepL: set DEEPL_API_KEY in the PHP process environment or as a constan
 
 POST /wp-json/socdepoble/v1/traduir accepts JSON such as {"textos":["Bon dia"],"desti":"ES","origen":"CA","format":"text"}. Supported destinations are ES, EN-GB, FR, DE, GL and EU. The format may be text or html; renderers must sanitize translated HTML. Each batch accepts up to 50 strings, 5000 Unicode characters and 20000 text bytes; the whole JSON request body is limited to 32768 bytes. The response is {"traduccions":["..."],"origen":"CA","desti":"ES","cache":false}. The plugin's own instances receive this same-origin service in the traductor-url attribute. Cookies and a WordPress login are not required. Portable embedding code omits this local service URL.
 
-Public usage is limited to 30 uncached requests and 10000 uncached characters per 10 minutes per REMOTE_ADDR, 10000 characters per UTC day and 100000 per UTC month per WordPress site. Forwarded address headers are not trusted. Integer constants SDP_TRADUCCIO_LIMIT_IP_CARACTERS, SDP_TRADUCCIO_LIMIT_DIARI and SDP_TRADUCCIO_LIMIT_MENSUAL override the character budgets; zero disables new upstream requests. Budgets are reserved atomically before sending and survive transient eviction. Failed requests still consume the local reservation because a timed-out request may have been billed. These local limits apply to every provider and also protect the public Apertium service; they are not a reading of a DeepL account balance. Each multisite site has its own limit, so configure account limits at DeepL as well.
+Public usage is limited to 30 requests and 10000 uncached characters per 10 minutes and 5000 uncached characters per UTC day per REMOTE_ADDR (by default the larger of half the site daily limit and one full batch, never above the site daily limit), 10000 characters per UTC day and 100000 per UTC month per WordPress site. Forwarded address headers are not trusted. Integer constants SDP_TRADUCCIO_LIMIT_IP_CARACTERS, SDP_TRADUCCIO_LIMIT_IP_DIARI, SDP_TRADUCCIO_LIMIT_DIARI and SDP_TRADUCCIO_LIMIT_MENSUAL override the character budgets; zero disables new upstream requests. Budgets are reserved atomically before sending and survive transient eviction. Failed requests still consume the local reservation because a timed-out request may have been billed. These local limits apply to every provider and also protect the public Apertium service; they are not a reading of a DeepL account balance. Each multisite site has its own limit, so configure account limits at DeepL as well.
 
 Overlapping cache misses return 503 (busy); independent texts may proceed concurrently. A short global lock protects only budget reservation. Provider errors 403/429/456 trigger a 60-second pause, with no automatic retries; a timeout or transport failure does not, so the next request tries again. Repeated or overlapping batches reuse individual translations for seven days, separated by provider, language, format and DeepL key. WordPress may evict transients earlier.
 
-An explicit translation request sends the selected text from WordPress to the provider over HTTPS, identified as SocDePoble-Translation. The plugin does not log original text, keys or service URLs, or place them in cache keys. Transients contain translated text for seven days and hashed client counters for ten minutes. Translations can contain the same personal data as the original text. Expired transients may remain in the database until WordPress cleans them up. Uninstallation removes database budgets, locks and transients; external object-cache entries normally expire within seven days. Apertium project and service information: https://www.apertium.org/ . For the service in SDP_TRADUCCIO_URL, its operator's terms apply. DeepL terms: https://www.deepl.com/pro-license ; privacy: https://www.deepl.com/privacy
+An explicit translation request sends the selected text from WordPress to the provider over HTTPS, identified as SocDePoble-Translation. The plugin does not log original text, keys or service URLs, or place them in cache keys. Transients contain translated text for seven days and hashed client counters until the next UTC midnight (at most ten minutes longer near midnight). Translations can contain the same personal data as the original text. Expired transients may remain in the database until WordPress cleans them up. Uninstallation removes database budgets, locks and transients; external object-cache entries normally expire within seven days. Apertium project and service information: https://www.apertium.org/ . For the service in SDP_TRADUCCIO_URL, its operator's terms apply. DeepL terms: https://www.deepl.com/pro-license ; privacy: https://www.deepl.com/privacy
 
 The service uses REMOTE_ADDR. Behind a reverse proxy, visitors may share a rate limit; configure trusted proxy address handling at the web server rather than trusting arbitrary forwarded headers. Keep the WordPress home and site URLs aligned with the public origin.
 
@@ -161,6 +161,10 @@ Si no queda cap altra còpia activa del connector, `uninstall.php` esborra els a
 10. **Exemple real de configuració en 1 minut a WordPress (`gentdelatorre.net`):** Un sol bloc de *Codi de substitució* amb `[socdepoble_app poble="la-torre-de-les-macanes"]` al centre i la plantilla **«Sóc de Poble · full screen»** triada a la columna dreta.
 
 == Changelog ==
+
+= 1.1.36 =
+* **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.29 de Sóc de Poble, la que explica la seua pàgina «Versions».
+* **Traductor més just:** cada adreça té un sostre diari propi (5.000 caràcters per defecte; constant SDP_TRADUCCIO_LIMIT_IP_DIARI), una pausa del proveïdor (503) ja no gasta el saldo reservat, i els comptadors de cada visitant es guarden fins a la mitjanit UTC (abans, deu minuts).
 
 = 1.1.35 =
 * **Visor al dia:** el paquet porta el visor compilat amb el codi de la versió 1.2.28 de Sóc de Poble, la que explica la seua pàgina «Versions»: les 149 receptes del llibre amb maquetació editorial i un escandall automàtic a 4 racions, el Calendari en lloc de l'Agenda i dels Esdeveniments, la IAIA que diu clarament que parles amb un sistema d'intel·ligència artificial i la declaració d'accessibilitat a la pàgina legal.
@@ -272,6 +276,9 @@ Cinc idiomes integrats als ajustos, pestanyes accessibles, lletra de 17px i guia
 * **Codi font i construcció documentats:** Instruccions reproduïbles pas a pas per generar el paquet `dist/` des del repositori públic.
 
 == Upgrade Notice ==
+
+= 1.1.36 =
+Visor al dia amb la versió 1.2.29 de Sóc de Poble i un traductor del connector més just: sostre diari propi per a cada adreça, una pausa del proveïdor que ja no gasta el saldo reservat i comptadors de cada visitant fins a la mitjanit UTC.
 
 = 1.1.35 =
 Visor al dia amb la versió 1.2.28 de Sóc de Poble: 149 receptes amb escandall, el Calendari, la IAIA que diu que és una IA, la declaració d'accessibilitat a la pàgina legal i un traductor del connector que només accepta peticions del mateix lloc, amb testimoni de seguretat i límit.
